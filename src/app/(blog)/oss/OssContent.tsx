@@ -2,19 +2,37 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { GoGitMerge, GoGitPullRequest, GoGitPullRequestClosed, GoRepo, GoStack } from "react-icons/go";
+import {
+  GoCommentDiscussion,
+  GoGitMerge,
+  GoGitPullRequest,
+  GoGitPullRequestClosed,
+  GoIssueClosed,
+  GoIssueOpened,
+  GoMail,
+  GoRepo,
+  GoSkip,
+  GoStack,
+} from "react-icons/go";
 import { HiArrowRight } from "react-icons/hi2";
 import { useI18n } from "@/lib/i18n";
 import {
   CONTRIBUTIONS,
+  ISSUES,
+  OPEN_PRS,
   PROJECTS,
   REVIEWS,
   REVIEWS_AS_OF,
+  THREADS,
+  issueUrl,
   prUrl,
+  threadUrl,
   type Contribution,
+  type Issue,
   type ProjectKey,
   type Review,
   type ReviewStatus,
+  type Thread,
 } from "@/lib/oss";
 
 /*
@@ -40,7 +58,24 @@ const STATUS: Record<ReviewStatus, { ko: string; en: string; color: string; Icon
   closed: { ko: "닫힘", en: "Closed", color: "var(--pr-closed)", Icon: GoGitPullRequestClosed },
 };
 
-type View = { kind: "contrib"; type: ContribType | null } | { kind: "review"; status: ReviewStatus | null };
+type IssueStatus = Issue["status"];
+const ISSUE_STATUS: Record<IssueStatus, { ko: string; en: string }> = {
+  open: { ko: "열림", en: "Open" },
+  closed: { ko: "닫힘", en: "Closed" },
+};
+
+type ThreadKind = Thread["kind"];
+const THREAD_KIND: Record<ThreadKind, { ko: string; en: string }> = {
+  discuss: { ko: "논의", en: "Discussions" },
+  vote: { ko: "투표", en: "Votes" },
+};
+
+type View =
+  | { kind: "contrib"; type: ContribType | null }
+  | { kind: "open" }
+  | { kind: "issue"; status: IssueStatus | null }
+  | { kind: "thread"; type: ThreadKind | null }
+  | { kind: "review"; status: ReviewStatus | null };
 type ReviewItem = Review & { project: ProjectKey };
 
 const typeOf = (c: Contribution) => c.tags[0] as ContribType;
@@ -87,15 +122,21 @@ function Pill({
 const CARD =
   "group flex flex-col h-full rounded-2xl bg-bg-primary border border-border-color p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_rgba(16,24,40,0.18)] hover:border-border-light";
 
-function ContributionCard({ c, isKo }: { c: Contribution; isKo: boolean }) {
+function ContributionCard({ c, isKo, open }: { c: Contribution; isKo: boolean; open?: boolean }) {
   const p = PROJECTS[c.project];
   const desc = (isKo ? c.ko : c.en).replace(/`/g, "");
   return (
     <a href={prUrl(c.project, c.pr, c.anchor)} target="_blank" rel="noopener noreferrer" className={CARD}>
       <div className="flex items-start justify-between">
-        <IconBubble color={p.ink}>
-          <GoGitMerge size={18} />
+        <IconBubble color={open ? "var(--pr-open)" : p.ink}>
+          {open ? <GoGitPullRequest size={18} /> : <GoGitMerge size={18} />}
         </IconBubble>
+        {open && (
+          <span className="text-[12px] font-medium" style={{ color: "var(--pr-open)" }}>
+            {c.tags[0] === "RFC" ? "RFC · " : ""}
+            {isKo ? "리뷰 중" : "In review"}
+          </span>
+        )}
         {c.impact && (
           <span
             className="px-2.5 py-1 rounded-full text-[12px] font-bold tabular-nums"
@@ -150,6 +191,57 @@ function ReviewCard({ r, isKo }: { r: ReviewItem; isKo: boolean }) {
   );
 }
 
+function IssueCard({ i, isKo }: { i: Issue; isKo: boolean }) {
+  const p = PROJECTS[i.project];
+  const color = i.status === "open" ? "var(--pr-open)" : i.wontfix ? "var(--pr-closed)" : "var(--pr-merged)";
+  const Icon = i.status === "open" ? GoIssueOpened : i.wontfix ? GoSkip : GoIssueClosed;
+  const label = i.status === "open" ? (isKo ? "열림" : "Open") : i.wontfix ? (isKo ? "닫힘" : "Closed") : isKo ? "해결" : "Resolved";
+  return (
+    <a href={issueUrl(i.project, i.num)} target="_blank" rel="noopener noreferrer" className={CARD}>
+      <div className="flex items-start justify-between">
+        <IconBubble color={color}>
+          <Icon size={18} />
+        </IconBubble>
+        <span className="text-[12px] font-medium" style={{ color }}>
+          {label}
+        </span>
+      </div>
+      <h3 className="mt-4 text-[15px] font-semibold leading-snug text-text-primary line-clamp-3">{isKo ? i.ko : i.en}</h3>
+      <div className="mt-auto pt-4 flex items-center gap-2 text-[12px] text-text-tertiary">
+        <span className="w-2 h-2 rounded-full shrink-0" style={{ background: p.color }} />
+        <span className="truncate">{p.name}</span>
+        <span>·</span>
+        <span className="shrink-0 tabular-nums">{dateLabel(i.date, isKo)}</span>
+        <span className="ml-auto shrink-0 font-mono group-hover:text-accent transition-colors">#{i.num}</span>
+      </div>
+    </a>
+  );
+}
+
+function ThreadCard({ t, isKo }: { t: Thread; isKo: boolean }) {
+  const p = PROJECTS[t.project];
+  return (
+    <a href={threadUrl(t.id)} target="_blank" rel="noopener noreferrer" className={CARD}>
+      <div className="flex items-start justify-between">
+        <IconBubble color={p.ink}>{t.kind === "vote" ? <GoMail size={18} /> : <GoCommentDiscussion size={18} />}</IconBubble>
+        <span className="text-[12px] font-medium text-text-tertiary">
+          {t.kind === "vote" ? "[VOTE] +1" : t.started ? (isKo ? "직접 연 스레드" : "Started") : (isKo ? "참여" : "Replied")}
+        </span>
+      </div>
+      <h3 className="mt-4 text-[15px] font-semibold leading-snug text-text-primary line-clamp-3">
+        {isKo ? t.title.ko : t.title.en}
+      </h3>
+      <p className="mt-1.5 text-[13px] text-text-tertiary truncate">{t.list}</p>
+      <div className="mt-auto pt-4 flex items-center gap-2 text-[12px] text-text-tertiary">
+        <span className="w-2 h-2 rounded-full shrink-0" style={{ background: p.color }} />
+        <span className="truncate">{p.name}</span>
+        <span>·</span>
+        <span className="shrink-0 tabular-nums">{dateLabel(t.date, isKo)}</span>
+      </div>
+    </a>
+  );
+}
+
 export default function OssContent() {
   const { locale } = useI18n();
   const isKo = locale === "ko";
@@ -167,8 +259,10 @@ export default function OssContent() {
       (Object.keys(PROJECTS) as ProjectKey[])
         .map((k) => ({
           key: k,
-          total:
-            CONTRIBUTIONS.filter((c) => c.project === k).length + allReviews.filter((r) => r.project === k).length,
+          total: [CONTRIBUTIONS, OPEN_PRS, ISSUES, THREADS, allReviews].reduce(
+            (n, xs: { project: ProjectKey }[]) => n + xs.filter((x) => x.project === k).length,
+            0,
+          ),
         }))
         .filter((p) => p.total > 0)
         .sort((a, b) => b.total - a.total),
@@ -177,12 +271,23 @@ export default function OssContent() {
 
   const inProject = <T extends { project: ProjectKey }>(xs: T[]) => xs.filter((x) => !project || x.project === project);
   const contribs = inProject(CONTRIBUTIONS);
+  const openPrs = inProject(OPEN_PRS);
+  const issues = inProject(ISSUES);
+  const threads = inProject(THREADS);
   const reviews = inProject(allReviews);
 
-  const items =
+  const items: { project: ProjectKey }[] =
     view.kind === "contrib"
       ? contribs.filter((c) => !view.type || typeOf(c) === view.type)
-      : reviews.filter((r) => !view.status || r.status === view.status);
+      : view.kind === "open"
+        ? openPrs
+        : view.kind === "issue"
+          ? issues.filter((i) => !view.status || i.status === view.status)
+          : view.kind === "thread"
+            ? threads.filter((t) => !view.type || t.kind === view.type)
+            : reviews.filter((r) => !view.status || r.status === view.status);
+  const keyOf = (it: { project: ProjectKey }) =>
+    `${view.kind}-${it.project}-${"pr" in it ? it.pr : "num" in it ? it.num : (it as Thread).id}`;
 
   function go(next: View) {
     setView(next);
@@ -200,10 +305,19 @@ export default function OssContent() {
       ? CONTRIB_TYPES.find((t) => t.key === view.type)![isKo ? "ko" : "en"]
       : null,
     view.kind === "review" && view.status ? STATUS[view.status][isKo ? "ko" : "en"] : null,
+    view.kind === "issue" && view.status ? ISSUE_STATUS[view.status][isKo ? "ko" : "en"] : null,
+    view.kind === "thread" && view.type ? THREAD_KIND[view.type][isKo ? "ko" : "en"] : null,
   ]
     .filter(Boolean)
     .join(" · ");
-  const heading = view.kind === "contrib" ? (isKo ? "기여한 PR" : "Contributions") : isKo ? "리뷰한 PR" : "Reviews";
+  const HEADINGS: Record<View["kind"], [string, string]> = {
+    contrib: ["머지된 PR", "Merged PRs"],
+    open: ["리뷰 중인 PR", "Open PRs"],
+    issue: ["직접 연 이슈", "Issues"],
+    thread: ["메일링리스트", "Mailing lists"],
+    review: ["리뷰한 PR", "Reviews"],
+  };
+  const heading = HEADINGS[view.kind][isKo ? 0 : 1];
 
   return (
     <div className="break-keep">
@@ -215,11 +329,17 @@ export default function OssContent() {
         </h1>
         <p className="mt-3 mx-auto max-w-xl text-[15px] leading-relaxed text-text-secondary">
           {isKo
-            ? "데이터 인프라 프로젝트에 보낸 PR 과, 다른 기여자의 PR 에 남긴 리뷰를 모았습니다."
-            : "PRs I sent to data infrastructure projects, and reviews I left on other contributors' PRs."}
+            ? "데이터 인프라 프로젝트에 보낸 PR · 이슈 · 메일링리스트 논의와, 다른 기여자의 PR 에 남긴 리뷰를 모았습니다."
+            : "PRs, issues and mailing list threads I sent to data infrastructure projects, and reviews I left on other contributors' PRs."}
         </p>
         <p className="mt-4 text-[13px] text-text-tertiary tabular-nums">
-          {isKo ? "기여" : "PRs"} <b className="text-text-primary">{CONTRIBUTIONS.length}</b>
+          {isKo ? "머지" : "Merged"} <b className="text-text-primary">{CONTRIBUTIONS.length}</b>
+          <span className="mx-2.5 text-border-light">|</span>
+          {isKo ? "리뷰 중" : "Open"} <b className="text-text-primary">{OPEN_PRS.length}</b>
+          <span className="mx-2.5 text-border-light">|</span>
+          {isKo ? "이슈" : "Issues"} <b className="text-text-primary">{ISSUES.length}</b>
+          <span className="mx-2.5 text-border-light">|</span>
+          {isKo ? "메일링리스트" : "Threads"} <b className="text-text-primary">{THREADS.length}</b>
           <span className="mx-2.5 text-border-light">|</span>
           {isKo ? "리뷰" : "Reviews"} <b className="text-text-primary">{allReviews.length}</b>
           <span className="mx-2.5 text-border-light">|</span>
@@ -228,7 +348,7 @@ export default function OssContent() {
 
         {/* 프로젝트 원형 버튼 */}
         <div className="mt-9 flex flex-wrap justify-center gap-x-5 gap-y-4 sm:gap-x-7">
-          {[{ key: null as ProjectKey | null, total: CONTRIBUTIONS.length + allReviews.length }, ...projects].map((p) => {
+          {[{ key: null as ProjectKey | null, total: projects.reduce((n, p) => n + p.total, 0) }, ...projects].map((p) => {
             const active = project === p.key;
             const meta = p.key ? PROJECTS[p.key] : null;
             return (
@@ -266,7 +386,7 @@ export default function OssContent() {
           <div className="space-y-5">
             <div>
               <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-wider text-text-tertiary">
-                {isKo ? "기여한 PR" : "Contributions"}
+                {isKo ? "머지된 PR" : "Merged PRs"}
               </p>
               <div className="flex lg:flex-col lg:items-start gap-2 overflow-x-auto pb-1 -mx-4 px-4 lg:mx-0 lg:px-0">
                 <Pill active={view.kind === "contrib" && !view.type} onClick={() => go({ kind: "contrib", type: null })}>
@@ -283,6 +403,57 @@ export default function OssContent() {
                       onClick={() => go({ kind: "contrib", type: t.key })}
                     >
                       {isKo ? t.ko : t.en} <span className="opacity-60 tabular-nums">{n}</span>
+                    </Pill>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-wider text-text-tertiary">
+                {isKo ? "진행 중 · 제안" : "In progress"}
+              </p>
+              <div className="flex lg:flex-col lg:items-start gap-2 overflow-x-auto pb-1 -mx-4 px-4 lg:mx-0 lg:px-0">
+                <Pill active={view.kind === "open"} onClick={() => go({ kind: "open" })}>
+                  {isKo ? "리뷰 중인 PR" : "Open PRs"} <span className="opacity-60 tabular-nums">{openPrs.length}</span>
+                </Pill>
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-wider text-text-tertiary">
+                {isKo ? "직접 연 이슈" : "Issues"}
+              </p>
+              <div className="flex lg:flex-col lg:items-start gap-2 overflow-x-auto pb-1 -mx-4 px-4 lg:mx-0 lg:px-0">
+                <Pill active={view.kind === "issue" && !view.status} onClick={() => go({ kind: "issue", status: null })}>
+                  {isKo ? "전체" : "All"} <span className="opacity-60 tabular-nums">{issues.length}</span>
+                </Pill>
+                {(Object.keys(ISSUE_STATUS) as IssueStatus[]).map((s) => {
+                  const n = issues.filter((i) => i.status === s).length;
+                  if (n === 0 && !(view.kind === "issue" && view.status === s)) return null;
+                  return (
+                    <Pill key={s} active={view.kind === "issue" && view.status === s} onClick={() => go({ kind: "issue", status: s })}>
+                      {ISSUE_STATUS[s][isKo ? "ko" : "en"]} <span className="opacity-60 tabular-nums">{n}</span>
+                    </Pill>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-wider text-text-tertiary">
+                {isKo ? "메일링리스트" : "Mailing lists"}
+              </p>
+              <div className="flex lg:flex-col lg:items-start gap-2 overflow-x-auto pb-1 -mx-4 px-4 lg:mx-0 lg:px-0">
+                <Pill active={view.kind === "thread" && !view.type} onClick={() => go({ kind: "thread", type: null })}>
+                  {isKo ? "전체" : "All"} <span className="opacity-60 tabular-nums">{threads.length}</span>
+                </Pill>
+                {(Object.keys(THREAD_KIND) as ThreadKind[]).map((k) => {
+                  const n = threads.filter((t) => t.kind === k).length;
+                  if (n === 0 && !(view.kind === "thread" && view.type === k)) return null;
+                  return (
+                    <Pill key={k} active={view.kind === "thread" && view.type === k} onClick={() => go({ kind: "thread", type: k })}>
+                      {THREAD_KIND[k][isKo ? "ko" : "en"]} <span className="opacity-60 tabular-nums">{n}</span>
                     </Pill>
                   );
                 })}
@@ -349,14 +520,20 @@ export default function OssContent() {
 
           {items.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border-light py-16 text-center text-[14px] text-text-tertiary">
-              {isKo ? "이 조건에 해당하는 PR 이 없습니다." : "Nothing here yet."}
+              {isKo ? "이 조건에 해당하는 항목이 없습니다." : "Nothing here yet."}
             </div>
           ) : (
             <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {items.slice(0, limit).map((it) => (
-                <li key={`${it.project}-${it.pr}`}>
+                <li key={keyOf(it)}>
                   {view.kind === "contrib" ? (
                     <ContributionCard c={it as Contribution} isKo={isKo} />
+                  ) : view.kind === "open" ? (
+                    <ContributionCard c={it as Contribution} isKo={isKo} open />
+                  ) : view.kind === "issue" ? (
+                    <IssueCard i={it as Issue} isKo={isKo} />
+                  ) : view.kind === "thread" ? (
+                    <ThreadCard t={it as Thread} isKo={isKo} />
                   ) : (
                     <ReviewCard r={it as ReviewItem} isKo={isKo} />
                   )}
