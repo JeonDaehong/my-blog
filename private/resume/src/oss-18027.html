@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#fff}
+svg{display:block;font-family:Helvetica,Arial,"Malgun Gothic",sans-serif;font-size:15px;fill:#222}
+.b{stroke-width:1.3}
+.n{fill:#f5f5f5;stroke:#666}
+.r{fill:#dae8fc;stroke:#6c8ebf}
+.x{fill:#f8cecc;stroke:#b85450}
+.o{fill:#d5e8d4;stroke:#82b366}
+.l{fill:none;stroke:#222;stroke-width:1.3}
+.g{fill:none;stroke:#888;stroke-width:1.3;stroke-dasharray:5 4}
+text{dominant-baseline:middle;text-anchor:middle}
+.s{font-size:13px;fill:#555}
+</style></head><body>
+<svg width="870" height="290" viewBox="0 0 870 290" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+
+<!-- AS-IS -->
+<rect class="g" x="10" y="10" width="420" height="270" rx="4"/>
+<text x="26" y="30" style="text-anchor:start;font-weight:bold">AS-IS</text>
+<g>
+<rect class="b r" x="30" y="60"  width="80" height="30" rx="3"/><text x="70" y="76">pos 0</text>
+<rect class="b r" x="30" y="105" width="80" height="30" rx="3"/><text x="70" y="121">pos 1</text>
+<rect class="b r" x="30" y="150" width="80" height="30" rx="3"/><text x="70" y="166">pos 2</text>
+<text x="70" y="200">⋮</text>
+<rect class="b r" x="30" y="220" width="80" height="30" rx="3"/><text x="70" y="236">pos N</text>
+</g>
+<path class="l" d="M110,75 H135 V235 H110"/>
+<path class="l" d="M110,120 H135 M110,165 H135"/>
+<path class="l" d="M135,155 H163" marker-end="url(#a)"/>
+<rect class="b x" x="165" y="135" width="120" height="40" rx="3"/><text x="225" y="156">isDeleted(pos)</text>
+<path class="l" d="M285,155 H318" marker-end="url(#a)"/>
+<text x="302" y="143" class="s">× N</text>
+<path class="b n" d="M320,127 a50,9 0 0,1 100,0 v56 a50,9 0 0,1 -100,0 z"/>
+<path class="l" style="stroke:#666" d="M320,127 a50,9 0 0,0 100,0"/>
+<text x="370" y="152">Roaring</text><text x="370" y="170">Bitmap</text>
+
+<!-- TO-BE -->
+<rect class="g" x="440" y="10" width="420" height="270" rx="4"/>
+<text x="456" y="30" style="text-anchor:start;font-weight:bold">TO-BE (#18027)</text>
+<rect class="b r" x="460" y="135" width="100" height="40" rx="3"/><text x="510" y="156">[start, end)</text>
+<path class="l" d="M560,155 H588" marker-end="url(#a)"/>
+<rect class="b o" x="590" y="135" width="130" height="40" rx="3"/><text x="655" y="156">forEachInRange</text>
+<path class="l" d="M720,155 H748" marker-end="url(#a)"/>
+<text x="734" y="143" class="s">× 1</text>
+<path class="b n" d="M750,127 a50,9 0 0,1 100,0 v56 a50,9 0 0,1 -100,0 z"/>
+<path class="l" style="stroke:#666" d="M750,127 a50,9 0 0,0 100,0"/>
+<text x="800" y="152">Roaring</text><text x="800" y="170">Bitmap</text>
+</svg>
+</body></html>

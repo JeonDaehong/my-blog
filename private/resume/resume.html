@@ -79,21 +79,23 @@
   /* PDF: 날짜를 오른쪽 끝 대신 제목 바로 옆에 둬서 시선이 흩어지지 않게 한다 */
   @media print {
     .item .title { justify-content: flex-start; gap: 3mm; }
-    body { font-size: 9.4pt; }
+    body { font-size: 8.8pt; line-height: 1.42; }
     /* 1장은 디딤365가 2장으로 넘어가며 아래가 비므로, 1장 섹션만 간격을 더 준다 */
-    section:nth-of-type(-n+3) { padding-top: 5mm; margin-top: 6mm; }
-    section:nth-of-type(-n+3) h2 { margin-bottom: 3.6mm; }
-    .company:first-of-type li { margin-bottom: 1.3mm; }
-    .company:first-of-type .group + .group { margin-top: 3mm; }
+    section:nth-of-type(-n+3) { padding-top: 3.5mm; margin-top: 3.5mm; }
+    section:nth-of-type(-n+3) h2 { margin-bottom: 3mm; }
+    .company:first-of-type li { margin-bottom: 1.5mm; }
+    .company:first-of-type .group + .group { margin-top: 3.4mm; }
     /* 2장(디딤365 이후)도 남는 공간만큼 숨 쉴 틈을 준다 */
-    .company:not(:first-of-type) li, section:nth-of-type(n+4) li { margin-bottom: 1.1mm; }
-    .company:not(:first-of-type) .group + .group { margin-top: 3mm; }
-    .company + .company { margin-top: 7mm; }
-    section:nth-of-type(n+4) { padding-top: 5mm; margin-top: 6.5mm; }
-    section:nth-of-type(n+4) h2 { margin-bottom: 4mm; }
-    section:nth-of-type(n+4) .item + .item { margin-top: 3.6mm; }
-    /* 회사 제목만 1장 끝에 홀로 남지 않게 디딤365는 2장 맨 위에서 시작 */
-    .company + .company:not(:last-child) { break-before: page; }
+    .company:not(:first-of-type) li, section:nth-of-type(n+4) li { margin-bottom: 1.7mm; }
+    .company:not(:first-of-type) .group + .group { margin-top: 3.4mm; }
+    .company + .company { margin-top: 8mm; }
+    section:nth-of-type(n+4) { padding-top: 5mm; margin-top: 6mm; }
+    section:nth-of-type(n+4) h2 { margin-bottom: 3.5mm; }
+    section:nth-of-type(n+4) .item + .item { margin-top: 3mm; }
+    /* 1장은 PFCT까지, 디딤365부터 2장 */
+    .company.p2 { break-before: page; margin-top: 0; }
+    .row { margin-top: 1.8mm; }
+    .group .label { margin-bottom: 0.3mm; }
   }
   @media screen and (min-width: 641px) {
     body { font-size: 15px; }
@@ -141,16 +143,17 @@
 <section>
   <h2>Introduce</h2>
   <p>데이터 플랫폼의 설계부터 개발, 성능 최적화까지 경험해 온 데이터 엔지니어 전대홍입니다.</p>
-  <p>금융권에서 Hadoop · Spark · Iceberg 기반 배치 데이터 플랫폼을 설계 · 개발하며 <b>일 평균 25억 건, 수백TB 규모</b>의 데이터를 처리한 경험이 있습니다. 핀테크에서는 Redshift 기반 DW를 Databricks 레이크하우스로 전환해 <b>약 1,600개 테이블 · 수십TB</b>의 데이터를 <b>적재 누락 0건</b>으로 이관하고, 준실시간 파이프라인을 구축한 경험이 있습니다.</p></section>
+  <p><b>금융권</b>에서 Hadoop · Spark · Iceberg 기반 배치 데이터 플랫폼을 설계 · 개발하며 <b>일 평균 25억 건, 수백TB 규모</b>의 데이터를 처리한 경험이 있습니다. <b>핀테크</b>에서는 Redshift 기반 DW를 Databricks 레이크하우스로 전환해 <b>약 1,600개 테이블 · 수십TB</b>의 데이터를 <b>적재 누락 0건</b>으로 이관하고, 준실시간 데이터 파이프라인을 구축한 경험이 있습니다.</p></section>
 
 <section>
   <h2>Skills</h2>
   <dl class="skills">
     <dt>Language</dt><dd>SQL, Python, Java, Scala</dd>
-    <dt>Data Platform</dt><dd>Databricks, Delta Lake, Spark, Iceberg, Hadoop, Hive, Impala</dd>
+    <dt>Data Platform</dt><dd>Databricks, Delta Lake, Spark, Iceberg, Hadoop, Hive, Impala, DuckDB, OpenLineage</dd>
+    <dt>Database</dt><dd>MySQL, Oracle</dd>
     <dt>Orchestration</dt><dd>Airflow, Oozie</dd>
-    <dt>Cloud</dt><dd>AWS (S3, SQS, DMS, Redshift, Aurora, Glue)</dd>
-    <dt>Infra · Deploy</dt><dd>Kubernetes (EKS), Terraform, ArgoCD, Jenkins</dd>
+    <dt>Cloud</dt><dd>AWS (S3, SQS, DMS, Zero-ETL, Redshift, RDS, Aurora, Glue)</dd>
+    <dt>Infra · Deploy</dt><dd>Kubernetes (EKS), Terraform, Infracost, ArgoCD, Jenkins</dd>
     <dt>Monitoring</dt><dd>Prometheus, Grafana, Loki</dd>
   </dl>
 </section>
@@ -170,40 +173,44 @@
         <div class="group">
           <div class="label">Redshift → Databricks 메달리온 레이크하우스 전환</div>
           <ul>
-            <li><b>수십TB · 1,600개 테이블</b> 이관 및 DMS CDC 기반 Bronze 적재 구축, E2E Latency <b>p99 30초 이내 달성</b></li>
-            <li>DLT → Fan-out Job 재설계로 Merge 병목을 개선하여, <b>Compute 비용 39% · Merge 시간 73% 단축</b></li>
-            <li>DQ 검증 자동화로 적재 누락 31만 건 · 순서 오류 15만 건을 찾아 복구, <b>최종 누락 0건 달성</b></li>
-            <li>메달리온 계층별 S3 버킷 · Unity Catalog 구조와 권한 · 라이프사이클 정책 설계</li>
-          </ul>
-        </div>
-        <div class="group">
-          <div class="label">데이터 분석 전용 시맨틱 레이어 구축</div>
-          <ul>
-            <li>Redshift에 파편화된 <b>약 250개 대출 도메인 테이블</b>을 업무 흐름 기준으로 통합해 Data Mart 구축</li>
-            <li>사내 온톨로지 대비 <b>정답률 17% → 98%</b>, <b>일관성 30% → 98%</b>, <b>응답 시간 91% · LLM 토큰 87% 절감</b></li>
-          </ul>
-        </div>
-        <div class="group">
-          <div class="label">AI 기반 인프라 운영 체계 구축</div>
-          <ul>
-            <li>콘솔로 관리하던 AWS 리소스 <b>약 1,200개를 Terraform IaC로 전환</b>, 상태 일치 검증으로 <b>무중단 이관</b></li>
-            <li>하네스 엔지니어링으로 팀 공용 AI · IaC Workspace 구축 및 운영</li>
-            <li>VPC 내부 CodeBuild Runner로 <b>망분리 환경의 Databricks Workspace까지 IaC로 관리</b></li>
+            <li><b>수십 TB · 1,600개 테이블</b> 이관, DMS CDC 기반 Bronze 파이프라인 구축으로 <b>E2E p99 Latency 1분 이내 달성</b></li>
+            <li>DLT를 Fan-out Job으로 통합해 <b>Compute 비용 39% 절감</b>, Data Skipping 개선으로 <b>Merge 시간 73% 단축</b></li>
+            <li>DQ 검증 자동화로 적재 누락 <b>31만 건</b>을 파악하고 복구하여 <b>최종 누락 0건 달성</b></li>
+            <li>S3 데이터 레이크 아키텍처 설계 · Unity Catalog 기반 거버넌스 구축</li>
+            <li>Bronze 적재 Job의 OOM 원인 분석 및 검증 · malloc arena 제한으로 <b>OOM 재발 0건 달성</b></li>
+            <li>Airflow DAG <b>약 400개</b>의 Redshift 처리 로직을 Databricks로 이관해 Airflow의 역할을 오케스트레이션으로 분리</li>
           </ul>
         </div>
         <div class="group">
           <div class="label">데이터 플랫폼 운영 · 업무 자동화</div>
           <ul>
             <li>EKS 기반 Airflow 운영 및 신규 데이터 파이프라인 구축, DMS · Zero-ETL 운영 및 이슈 대응</li>
-            <li>Grafana · Prometheus · Loki로 데이터 플랫폼 모니터링 · 이슈 분석 · 장애 대응</li>
-            <li>인스턴스를 Graviton(ARM)으로 전환하며 컨테이너 이미지를 amd64 · arm64 멀티 아키텍처로 표준화</li>
-            <li>DQ 검증 파이프라인과 LLM 기반 코드 리뷰 자동화로 데이터 품질 검증 · 반복 업무 효율화</li>
+            <li>Grafana · Prometheus · Loki 기반 모니터링 환경에서 데이터 플랫폼 이슈를 분석하고 장애 대응</li>
+            <li>Data Lineage MCP 기반 데이터 흐름 추적으로 장애 발생 지점을 신속하게 특정해 RCA 시간 단축</li>
+            <li>Redshift 감사 로그 · 시스템 테이블로 <b>50~70% 이상</b> Skew된 테이블을 찾아 분산 키 재설계</li>
+            <li>인스턴스를 Graviton(ARM)으로 전환하고 컨테이너 이미지를 amd64 · arm64 멀티 아키텍처로 표준화</li>
+            <li>DQ 검증 자동화 및 LLM 기반 이슈 대응 자동화 구축으로 데이터 품질 검증과 반복 업무 효율화</li>
+          </ul>
+        </div>
+        <div class="group">
+          <div class="label">AI 기반 인프라 운영 체계 구축</div>
+          <ul>
+            <li>하네스 엔지니어링 기반 팀 공용 LLM · IaC 실행 환경 구축 및 운영</li>
+            <li>콘솔에서 관리하던 AWS 리소스 <b>1,700개 이상을 Terraform IaC로 전환</b>, 상태 정합성 검증으로 <b>무중단 이관</b></li>
+            <li>VPC 내부 CodeBuild Runner를 구축해 <b>망분리 환경의 Databricks Workspace까지 IaC로 관리</b></li>
+          </ul>
+        </div>
+        <div class="group">
+          <div class="label">OWL 시맨틱 레이어 · 분석용 Data Mart 구축</div>
+          <ul>
+            <li>OWL 시맨틱 레이어로 사내 분석을 위한 온톨로지를 구축해 <b>정답률 17% → 98% · 일관성 30% → 98%</b> 달성</li>
+            <li>Redshift에 분산된 <b>약 250개 대출 도메인 테이블</b>을 업무 흐름에 맞게 통합해 Data Mart 구축</li>
           </ul>
         </div></div>
     </div>
   </div>
 
-  <div class="company">
+  <div class="company p2">
     <h3>디딤365</h3>
     <div class="desc">금융기관 대상 빅데이터 플랫폼 구축 기업</div>
     <div class="row">
@@ -215,20 +222,20 @@
         <div class="group">
           <div class="label">Hadoop 에코시스템 기반 개인신용정보 파기 시스템 성능 최적화</div>
           <ul>
-            <li>약 1,100개 파기 Job 제출 병렬화로 <b>CPU 코어 사용률 20~30% → 80%, 처리 시간 70% 단축</b></li>
-            <li>반복되던 4억 행 백업 테이블 Join과 수작업 집계를 선집계로 바꿔 <b>전체 워크플로우 시간 80% 단축</b></li>
-            <li>Hive 통계 누락으로 잘못 선택되던 Join을 Broadcast Join으로 교정해 <b>처리량 20% 향상</b></li>
-            <li>셔플 파티션별로 쌓이던 Small File을 coalesce로 병합해 NameNode 메타데이터 · 조회 부하 감소</li>
-            <li>Heap Dump로 배치 스케줄러의 JVM Heap · TCP 누수를 찾아 수정해 <b>월 장애 시간 90% 감소</b></li>
+            <li>약 1,100개 파기 Job의 제출을 병렬화해 <b>CPU 코어 사용률 20~30% → 80%, 처리 시간 70% 단축</b></li>
+            <li>반복되던 4억 행 백업 테이블 Join과 수작업 집계를 선집계 방식으로 전환해 <b>전체 워크플로우 시간 80% 단축</b></li>
+            <li>Hive 통계 누락으로 발생한 비효율적인 Join 실행 계획을 Broadcast Join으로 최적화해 <b>처리량 20% 향상</b></li>
+            <li>Spark 출력 파티션 최적화(coalesce)로 Small File 발생을 줄여 NameNode 메타데이터 관리 및 조회 부하 감소</li>
+            <li>Heap Dump 분석으로 배치 스케줄러의 JVM Heap · TCP 누수를 찾아 수정해 <b>월 장애 시간 90% 이상 감소</b></li>
           </ul>
         </div>
         <div class="group">
           <div class="label">Spark · Iceberg 기반 신규 배치 데이터 플랫폼 설계 · 개발</div>
           <ul>
-            <li>Spark · Iceberg 아키텍처 기반 설계 및 구축으로 기존 Hadoop 플랫폼 대비 <b>처리 시간 40% 단축</b></li>
-            <li>Module H/A · Failover 체계 구현으로 장애 시 대기 노드 자동 전환, <b>장애 자동 복구율 95% 이상 달성</b></li>
-            <li>Iceberg Snapshot · Orphan File 정리 자동화로 <b>스토리지 30% 절감</b></li>
-            <li>Spark Standalone에 DB Lock 기반 자원 스케줄러를 구축해 Core · Memory · SLA Queue별 제출을 제어하고 Driver 데드락 방지, <b>일 평균 800개 이상 배치 · 25억 건</b> 처리</li>
+            <li>Spark · Iceberg 데이터 플랫폼을 설계 · 구축해 기존 Hadoop 플랫폼 대비 <b>처리 시간 40% 단축</b></li>
+            <li>고가용성(H/A) · Failover 체계를 구현해 장애 시 대기 노드로 자동 전환, <b>장애 자동 복구율 95% 이상 달성</b></li>
+            <li>Iceberg Snapshot · Orphan File 정리 자동화로 <b>스토리지 사용량 30% 이상 절감</b></li>
+            <li>DB Lock 기반 Spark Standalone 자원 스케줄러로 Core · Memory · SLA Queue별 Job 제출을 제어해 Driver 데드락을 막고, <b>일 평균 800개 이상 배치 · 25억 건 처리</b></li>
           </ul>
         </div>
       </div>
@@ -247,13 +254,13 @@
         <div class="group">
           <div class="label">E-commerce B2C 플랫폼 설계 · 개발</div>
           <ul>
-            <li>ngram Full Text Index · 쿼리 튜닝으로 상품 조회 <b>300ms → 90ms 미만</b> 단축</li>
-            <li>DB Lock · 트랜잭션 재설계로 동시 발급 시 <b>이벤트 쿠폰 중복 · 초과 발급 방지</b></li>
+            <li>N-gram Full-Text Index · 쿼리 튜닝으로 상품 조회 시간 <b>300ms → 90ms 미만</b> 단축</li>
+            <li>DB Lock · 트랜잭션 구조를 재설계해 동시 발급 시 <b>이벤트 쿠폰 중복 · 초과 발급 방지</b></li>
           </ul>
         </div><div class="group">
           <div class="label">데이터 처리 성능 최적화</div>
           <ul>
-            <li>대용량 처리 도구로 <b>파일당 수십 GB CSV를 Chunk 단위로 분할 · 병렬 처리</b>, Wafer LOT ID 기준 분류</li>
+            <li>대용량 처리 도구로 <b>파일당 수십GB CSV를 Chunk 단위로 분할 · 병렬 처리</b>, Wafer LOT ID 기준 분류</li>
           </ul>
         </div>
       </div></div>
@@ -265,23 +272,23 @@
   <div class="item">
     <div class="title"><div>오픈소스 한국 커뮤니티 <span>/ 멘토(운영진)</span></div><div class="date">2025.05 - 현재</div></div>
     <ul>
-      <li>기수별 오픈소스 기여 멘토링을 운영하며 <b>누적 500명 이상</b> 멘티 지도</li>
-      <li>Apache Iceberg, Paimon, Gravitino 등 <b>5개 프로젝트에 PR 20건 이상 merge</b></li>
+      <li>기수별 오픈소스 기여 멘토링을 운영하며 <b>누적 500명 이상</b>의 멘티 지도</li>
+      <li>Apache Iceberg, Paimon, Gravitino 등 <b>5개 프로젝트에 PR 40건 이상 Merge</b></li>
     </ul>
   </div>
   <div class="item">
     <div class="title"><div>Apache Iceberg <span>/ Contributor</span></div></div>
     <ul>
-      <li>Spark 벡터화 읽기에서 행마다 하던 Position Delete Index 조회를 범위 단위 순회로 바꿔 CPU 사용량 최대 <b>9.3배 감소</b> (<a class="pr" href="https://github.com/apache/iceberg/pull/18027">#18027</a>)</li>
-      <li>Position Delete 로딩 실패 시 Loading 상태가 풀리지 않던 무한 대기 문제 수정, 실패 감지 · 재시도 로직 구현 (<a class="pr" href="https://github.com/apache/iceberg-rust/pull/3435">#3435</a>)</li>
-      <li>Delete Vector의 연속 삭제 구간으로 Row Selection을 만들어 Row Group 탐색을 줄이고 읽기 시간 최대 <b>48% 단축</b> (<a class="pr" href="https://github.com/apache/iceberg-rust/pull/3454">#3454</a>)</li>
+      <li>Spark 벡터화 읽기의 Position Delete 조회를 행 단위에서 범위 순회 API로 바꿔 Delete 검사 CPU 사용량 <b>최대 9.3배 감소</b> (<a class="pr" href="https://github.com/apache/iceberg/pull/18027">#18027</a> · <a class="pr" href="https://daehong770.me.kr/posts/iceberg-dv-upstream">Blog</a>)</li>
+      <li>Delete Vector에서 연속으로 삭제된 행을 한 구간으로 묶어 처리해 Row Selection 생성 비용을 줄이고 읽기 시간 <b>최대 48% 단축</b> (<a class="pr" href="https://github.com/apache/iceberg-rust/pull/3454">#3454</a>)</li>
+      <li>문서화되지 않았던 Flink Table Maintenance 기능의 <b>공식 문서를 신규 작성</b> (<a class="pr" href="https://github.com/apache/iceberg/pull/13853">#13853</a> · <a class="pr" href="https://iceberg.apache.org/docs/latest/flink-maintenance/">Docs</a>)</li>
     </ul>
   </div>
   <div class="item">
     <div class="title"><div>Apache Paimon <span>/ Contributor</span></div></div>
     <ul>
-      <li>정렬 구간이 하나뿐일 때 불필요한 Sort Merge를 생략하고 중복 키 검증 경로를 추가해 읽기 시간 <b>102ms → 18ms</b> 단축 (<a class="pr" href="https://github.com/apache/paimon-rust/pull/1164">#1164</a>)</li>
-      <li>집계 과정에서 승자 레코드를 복사하지 않고 참조로 처리해 메모리 할당 <b>19.6%</b> · 읽기 시간 <b>13% 감소</b> (<a class="pr" href="https://github.com/apache/paimon-rust/pull/1338">#1338</a>)</li>
+      <li>Lookup 컴팩션에서 같은 데이터 블록을 반복 압축 해제하던 병목을 블록 재사용으로 개선해 DV 테이블 컴팩션 성능 <b>3.5배 향상</b> (<a class="pr" href="https://github.com/apache/paimon-rust/pull/1456">#1456</a>)</li>
+      <li>DELETE 후 다시 INSERT한 행에 삭제 이전 값이 섞여 Compaction 전후 조회 결과가 달라지는 <b>데이터 정합성 버그 수정</b> (<a class="pr" href="https://github.com/apache/paimon/pull/11711">#11711</a>)</li>
     </ul>
   </div></section>
 

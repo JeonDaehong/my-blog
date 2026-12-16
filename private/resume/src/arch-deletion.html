@@ -1,0 +1,64 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>html,body{margin:0;background:#fff}svg{display:block;font-family:"Pretendard","Malgun Gothic",sans-serif}</style>
+</head><body>
+<svg id="s" width="2000" height="780" viewBox="0 0 2000 780" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="diagram-kit.js"></script>
+<script>
+// Trigger
+panel(20, 20, 220, 740, 'Trigger');
+img('oozie.png', 40, 300, 180, 42);
+text(130, 380, 'Oozie', { size: 32, w: 700 });
+text(130, 418, '워크플로', { size: 26, fill: C.sub });
+
+// Spark Application on YARN
+panel(280, 20, 1060, 460, '', { green: 1 });
+img('apache-spark.svg', 560, 36, 120, 53);
+text(695, 66, 'Application on YARN', { size: 36, w: 800, fill: C.accent, anchor: 'start' });
+const st = [['준비', '파티션 등록'], ['백업', '대상 표시'], ['선집계', '건수 집계'], ['파기', '덮어쓰기'], ['후처리', '통계 갱신']];
+st.forEach(([t, s], i) => { const x = 316 + i * 202; chip(x, 106, 172, 104, t, s, { green: 1 }); if (i) arrow([[x - 30, 158], [x - 2, 158]], { g: 1, sw: 6 }); });
+chip(316, 290, 250, 120, 'Driver', '스레드 풀', { green: 1 });
+arrow([[441, 284], [441, 222]], { g: 1, dash: 1 });
+tag(526, 252, '단계별', { size: 25, w: 100 });
+// 병렬 Job
+[[650, 310], [635, 295], [620, 280]].forEach(([x, y]) => el('rect', { x, y, width: 260, height: 110, rx: 16, fill: '#fff', stroke: '#9ca3af', 'stroke-width': 3 }));
+text(750, 317, '파티션 Job × N', { size: 32, w: 800, maxw: 230 });
+text(750, 357, '동시 제출', { size: 26, fill: C.sub });
+arrow([[566, 350], [608, 350]]);
+// Executor 슬롯
+el('rect', { x: 960, y: 236, width: 350, height: 214, rx: 16, fill: C.tint, stroke: C.accent, 'stroke-width': 3 });
+text(1135, 270, 'Executor', { size: 32, w: 800 });
+for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) {
+  const busy = r * 5 + c < 8;
+  el('rect', { x: 993 + c * 58, y: 298 + r * 50, width: 48, height: 40, rx: 7, fill: busy ? C.accent : '#fff', stroke: C.accent, 'stroke-width': 3 });
+}
+arrow([[905, 350], [948, 350]]);
+text(1135, 422, 'CPU 20~30% → 80%', { size: 28, w: 800, fill: C.accent });
+
+// Hadoop
+panel(280, 560, 1060, 200, '');
+img('hadoop.svg', 318, 578, 100, 72);
+text(368, 700, 'HDFS', { size: 34, w: 800, fill: '#374151' });
+drum(620, 685, 230, 90, ...CY.orig, 'Hive 원본', '수십~수백TB');
+drum(900, 685, 230, 90, ...CY.backup, '백업 테이블', '파기 대상 표시');
+arrow([[1000, 454], [1000, 525]], { both: 1, noarrow: 1 });
+arrow([[1000, 525], [620, 525], [620, 610]]);
+arrow([[900, 525], [900, 610]]);
+text(1018, 505, '읽기 · 덮어쓰기', { size: 24, w: 600, fill: '#374151', anchor: 'start' });
+chip(1110, 610, 200, 110, 'YARN', 'Executor 할당');
+arrow([[1210, 600], [1210, 462]]);
+
+// 운영 · 연계
+panel(1380, 20, 600, 740, '운영 · 연계');
+drum(1680, 200, 340, 120, ...CY.db, '작업 상태 DB', '재실행 지점 · 성공/실패');
+badge('mysql-icon.svg', 1840, 145, 56);
+arrow([[1340, 195], [1500, 195]], { both: 1, g: 1 });
+chip(1520, 380, 320, 120, 'Kerberos KDC', 'Keytab 자동 갱신');
+arrow([[1340, 440], [1508, 440]], { both: 1, dash: 1 });
+chip(1520, 600, 320, 120, '금융감독원 제출', '파기 건수 자동 집계');
+arrow([[1340, 660], [1508, 660]]);
+// trigger → driver
+arrow([[220, 350], [304, 350]]);
+</script>
+</body></html>

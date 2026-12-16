@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>html,body{margin:0;background:#fff}svg{display:block;font-family:"Pretendard","Malgun Gothic",sans-serif}</style>
+</head><body>
+<svg id="s" width="2060" height="570" viewBox="0 0 2060 570" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="diagram-kit.js"></script>
+<script>
+// 패널
+panel(20, 20, 250, 530, 'Source');
+panel(310, 20, 250, 530, 'Ingestion');
+panel(600, 20, 230, 530, 'Landing');
+panel(870, 20, 820, 530, '', { green: 1 });
+img('databricks.svg', 1040, 44, 48, 48); text(1100, 69, 'Databricks Lakehouse', { size: 36, w: 800, fill: C.accent, anchor: 'start' });
+panel(1730, 20, 310, 530, 'Consumers');
+
+// Source
+item(145, 102, 'aws-aurora.svg', 'Aurora', null);
+chip(55, 375, 180, 110, '외부', '데이터', { sub: 32 });
+// Ingestion
+item(435, 102, 'aws-dms.svg', 'DMS CDC', null);
+item(435, 382, 'airflow-icon.svg', 'Airflow');
+// Landing
+item(715, 230, 'aws-s3.svg', 'S3', 'Landing', { s: 120 });
+
+arrow([[200, 150], [376, 150]]);
+arrow([[490, 150], [630, 150], [630, 250], [648, 250]]);
+arrow([[240, 430], [376, 430]]);
+arrow([[490, 430], [630, 430], [630, 330], [648, 330]]);
+// 초기 적재
+arrow([[145, 258], [145, 290], [648, 290]], { g: 1, dash: 1 });
+tag(435, 290, 'Snapshot Export', { size: 25, w: 210 });
+
+// Databricks
+img('apache-spark.svg', 905, 150, 150, 66);
+chip(895, 225, 170, 130, 'Fan-out Job', 'MERGE', { green: 1, size: 28, sub: 28 });
+arrow([[785, 290], [883, 290]]);
+drum(1190, 290, 160, 130, '#f6e3d3', '#b5651d', 'Bronze');
+arrow([[1065, 290], [1102, 290]], { g: 1 });
+drum(1400, 290, 160, 130, '#eceef2', '#6b7280', 'Silver', '가명화');
+arrow([[1270, 290], [1312, 290]]);
+arrow([[1480, 290], [1510, 290]], { noarrow: 1 });
+arrow([[1510, 150], [1510, 430]], { noarrow: 1 });
+for (const [y, t] of [[150, 'BI'], [290, 'B2B'], [430, 'Admin']]) { drum(1600, y - 6, 120, 88, '#faf1c8', '#c9a400', 'Gold', t); arrow([[1507, y], [1533, y]]); }
+// DQ
+chip(895, 442, 520, 76, 'DQ · Landing ↔ Bronze 전수 검증', null, { size: 30 });
+arrow([[1190, 378], [1190, 432]], { g: 1, dash: 1 });
+arrow([[715, 450], [715, 480], [885, 480]], { g: 1, dash: 1 });
+
+// Consumers
+el('rect', { x: 1755, y: 105, width: 260, height: 90, rx: 16, fill: '#fff', stroke: '#9ca3af', 'stroke-width': 3 });
+img('apache-superset-icon.svg', 1772, 126, 48, 48);
+text(1832, 134, 'Superset', { size: 30, w: 700, anchor: 'start' });
+text(1832, 168, 'SQL Warehouse', { size: 23, fill: C.sub, anchor: 'start', maxw: 165 });
+chip(1755, 245, 260, 90, 'B2B 담당자', null, { size: 30 });
+chip(1755, 385, 260, 90, 'Admin 담당자', null, { size: 30 });
+for (const y of [150, 290, 430]) arrow([[1660, y], [1743, y]]);
+</script>
+</body></html>

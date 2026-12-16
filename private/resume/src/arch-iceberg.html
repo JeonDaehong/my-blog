@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>html,body{margin:0;background:#fff}svg{display:block;font-family:"Pretendard","Malgun Gothic",sans-serif}</style>
+</head><body>
+<svg id="s" width="2000" height="740" viewBox="0 0 2000 740" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="diagram-kit.js"></script>
+<script>
+const src = (y, logo, t1, t2) => lnode(40, y, 220, 100, logo, t1, t2, { fill: '#fff', stroke: '#9ca3af', sw: 3, rx: 16, icon: 56, size: 30, sub: 24 });
+panel(20, 20, 260, 700, 'Source');
+src(100, 'mysql-icon.svg', 'MySQL', 'Oracle');
+src(220, 'aws-aurora.svg', 'AWS DB', 'RDS · Aurora');
+src(340, 'aws-s3.svg', 'Storage', 'S3 · MinIO');
+src(460, null, 'NAS', '파일');
+src(580, 'apachehive.svg', 'Hive', '기존 테이블');
+// 소스 → DAG
+arrow([[300, 150], [300, 630]], { noarrow: 1 });
+for (const y of [150, 270, 390, 510, 630]) arrow([[262, y], [300, y]], { noarrow: 1 });
+arrow([[300, 190], [342, 190]]);
+
+// Batch Platform
+panel(320, 20, 1000, 700, '', { green: 1 });
+text(820, 68, 'Batch Platform', { size: 36, w: 800, fill: C.accent });
+chip(350, 130, 270, 120, 'DAG 파이프라인', '분기 · 병렬 · 조건', { green: 1 });
+chip(680, 130, 270, 120, '자원 스케줄러', 'DB Lock · SLA Queue', { green: 1 });
+arrow([[620, 190], [668, 190]], { g: 1 });
+// Spark Standalone
+el('rect', { x: 1010, y: 110, width: 280, height: 230, rx: 16, fill: '#fff', stroke: C.accent, 'stroke-width': 3 });
+img('apache-spark.svg', 1065, 128, 170, 75);
+text(1150, 240, 'Standalone', { size: 32, w: 800 });
+text(1150, 282, 'Driver · Executor', { size: 26, fill: C.sub });
+arrow([[950, 190], [998, 190]], { g: 1 });
+// Meta DB
+drum(875, 395, 180, 100, ...CY.db, 'Meta DB', '할당량 · Lock');
+arrow([[875, 262], [875, 318]], { both: 1 });
+// 유지보수 Job
+el('rect', { x: 350, y: 330, width: 395, height: 130, rx: 16, fill: C.tint, stroke: C.accent, 'stroke-width': 3 });
+img('apache-spark.svg', 368, 342, 120, 53);
+text(615, 368, '유지보수 Job', { size: 30, w: 800, maxw: 200 });
+text(615, 402, 'Async', { size: 26, w: 700, fill: C.accent });
+text(547, 438, 'Compaction · Snapshot · Orphan', { size: 24, fill: '#4b5563', maxw: 360 });
+arrow([[485, 250], [485, 318]], { g: 1 });
+tag(565, 285, '주기 실행', { size: 25 });
+arrow([[500, 460], [500, 505], [1150, 505], [1150, 352]], { g: 1, dash: 1 });
+tag(1000, 505, 'Spark 비동기 실행', { size: 25 });
+// ZooKeeper
+el('rect', { x: 350, y: 565, width: 940, height: 125, rx: 16, fill: '#fff', stroke: '#9ca3af', 'stroke-width': 3 });
+img('zookeeper.svg', 380, 580, 95, 95);
+text(500, 605, 'ZooKeeper HA', { size: 32, w: 800, anchor: 'start' });
+text(500, 650, '플랫폼 모듈 Active / Standby Failover · Spark Master HA', { size: 27, fill: '#374151', anchor: 'start', maxw: 770 });
+
+// Lakehouse
+panel(1360, 20, 620, 700, '');
+img('iceberg.svg', 1495, 122, 350, 96);
+arrow([[1290, 170], [1480, 170]], { g: 1 });
+panel(1385, 300, 340, 330, 'Storage', { fill: '#fff', size: 32 });
+item(1470, 400, 'aws-s3.svg', 'S3', '클라우드', { s: 90 });
+item(1640, 400, 'minio.svg', 'MinIO', '온프레미스', { s: 90, lw: 140 });
+panel(1745, 300, 210, 330, 'Catalog', { fill: '#fff', size: 32 });
+item(1850, 400, 'apachehive.svg', 'Hive', 'Metastore', { s: 90 });
+arrow([[1670, 224], [1670, 252]], { noarrow: 1 });
+arrow([[1555, 252], [1850, 252]], { noarrow: 1 });
+arrow([[1555, 249], [1555, 290]]);
+arrow([[1850, 249], [1850, 290]]);
+</script>
+</body></html>

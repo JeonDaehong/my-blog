@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>html,body{margin:0;background:#fff}svg{display:block;font-family:"Pretendard","Malgun Gothic",sans-serif}</style>
+</head><body>
+<svg id="s" width="2000" height="670" viewBox="0 0 2000 670" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="diagram-kit.js"></script>
+<script>
+// AI Workspace
+panel(20, 70, 380, 580, '');
+item(210, 150, 'claude-icon.svg', 'AI Workspace', '읽기 전용 · 하네스', { s: 90 });
+chip(60, 500, 300, 100, '엔지니어', null);
+arrow([[210, 490], [210, 345]]);
+
+// GitHub
+panel(440, 70, 640, 580, 'GitHub');
+item(530, 150, 'github-icon.svg', 'PR 리뷰', null, { s: 90 });
+item(680, 150, 'github-actions.svg', 'Actions', null, { s: 90 });
+chip(770, 140, 280, 120, '검증 게이트', 'plan · 위험 변경 차단', { green: 1, sub: 24 });
+
+arrow([[262, 195], [473, 195]], { g: 1 });
+arrow([[582, 195], [623, 195]], { g: 1 });
+arrow([[732, 195], [758, 195]], { g: 1 });
+lnode(470, 500, 300, 100, 'github-icon.svg', 'Repository', null, { fill: '#fff', stroke: '#9ca3af', sw: 3, rx: 16, icon: 56, size: 30 });
+
+badge('terraform-icon.svg', 1042, 146, 38);
+// AWS 운영 계정
+panel(1120, 70, 860, 580, 'AWS 운영 계정', { green: 1 });
+chip(1160, 140, 300, 120, '운영 리소스', 'Terraform apply');
+chip(1640, 140, 300, 120, '드리프트 감지', null, { green: 1 });
+arrow([[1050, 200], [1148, 200]], { g: 1 });
+arrow([[1460, 200], [1628, 200]], { g: 1, dash: 1 });
+// 드리프트 결과 → Workspace
+arrow([[1790, 140], [1790, 30], [210, 30], [210, 138]], { g: 1, dash: 1 });
+tag(1000, 30, '드리프트 결과 공유', { size: 25 });
+
+// 폐쇄망 VPC
+panel(1150, 320, 800, 305, '폐쇄망 VPC', { dash: 1, fill: '#fff', size: 32 });
+item(1260, 400, 'aws-codebuild.svg', 'Runner', '1회성 CodeBuild', { s: 90 });
+item(1530, 400, 'aws-vpc.svg', 'VPCE', 'PrivateLink', { s: 90 });
+item(1810, 400, 'databricks.svg', 'Databricks', 'Workspace', { s: 90 });
+arrow([[1310, 445], [1478, 445]], { g: 1 });
+tag(1394, 405, 'apply', { size: 25, w: 90 });
+arrow([[1580, 445], [1758, 445]], { g: 1 });
+// 머지 웹훅 · 코드 수신
+arrow([[910, 260], [910, 420], [1208, 420]], { g: 1 });
+tag(910, 340, 'PR 머지 웹훅', { size: 25 });
+arrow([[770, 550], [1100, 550], [1100, 470], [1208, 470]]);
+tag(905, 550, 'NAT로 코드 수신', { size: 25, fill: '#374151' });
+</script>
+</body></html>

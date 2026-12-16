@@ -34,7 +34,7 @@
   .doc-head .kind { color: var(--accent); font-weight: 700; font-size: 12pt; }
   .doc-head h1 { font-size: 22pt; margin: 0.5mm 0 0; letter-spacing: -0.5px; }
 
-  article { border-top: 2px solid var(--ink); padding-top: 4mm; }
+  article { border-top: 2px solid var(--ink); padding-top: 4mm; break-inside: avoid-page; }
   article + article { break-before: page; margin-top: 10mm; }
   @media print { article + article { margin-top: 0; } }
 
@@ -44,13 +44,26 @@
 
   h3 { font-size: 10.6pt; margin: 4.5mm 0 1.5mm; }
   h3 .n { color: var(--accent); margin-right: 1.5mm; }
+  h4 { font-size: 10pt; margin: 3.5mm 0 1mm; }
 
   ul { margin: 0; padding-left: 5mm; }
   li { margin: 0 0 1.1mm; padding-left: 0.5mm; }
   li::marker { color: var(--accent); }
+  li .k { color: var(--accent); font-weight: 700; margin-right: 1.5mm; }
   .arch { margin: 3.5mm 0 1mm; }
   .arch img { display: block; width: 100%; height: auto; }
   b { font-weight: 700; }
+  a.pr { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  table.m { border-collapse: collapse; margin: 1mm 0 1.5mm 5mm; font-size: 0.92em; }
+  table.m th, table.m td { border-bottom: 1px solid var(--line); padding: 0.8mm 3mm; text-align: right; }
+  table.m th { color: var(--sub); font-weight: 600; }
+  table.m td:first-child, table.m th:first-child { text-align: left; }
+  table.m td.x { color: var(--accent); font-weight: 700; }
+  ul.ba { margin: 0.5mm 0 1.6mm; padding-left: 1mm; }
+  ul.ba li { list-style: none; padding-left: 9mm; text-indent: -9mm; margin-bottom: 0.3mm; color: #374151; }
+  ul.ba .l { display: inline-block; width: 9mm; text-indent: 0; color: var(--sub); font-weight: 600; }
+  h4 { color: var(--ink); }
+  @media print { h3.pb { break-before: page; margin-top: 0; } }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8mm; font-size: 13px; }
   .toolbar a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--sub); text-decoration: none; }
   .toolbar a:hover { color: var(--ink); border-color: #c7cbd1; }
@@ -60,15 +73,12 @@
   @media screen and (min-width: 641px) {
     body { font-size: 15px; }
     .sheet { max-width: 1000px; padding: 48px 48px 80px; }
-    .row { grid-template-columns: 170px 1fr; column-gap: 28px; }
-    .skills { grid-template-columns: 150px 1fr; }
-  }  @media (max-width: 640px) {
+  }
+  @media (max-width: 640px) {
     body { font-size: 14px; }
     .sheet { padding: 20px 16px; }
-    .row { grid-template-columns: 1fr; row-gap: 4px; }
-    .skills { grid-template-columns: 1fr; }
-    .skills dd { margin-bottom: 6px; }
-    header h1, .doc-head h1 { font-size: 28px; }
+    .doc-head h1 { font-size: 28px; }
+    table.m { margin-left: 0; }
   }
 </style>
 </head>
@@ -90,204 +100,202 @@
 <!-- 1 -->
 <article>
   <h2>Redshift → Databricks 메달리온 레이크하우스 전환</h2>
-  <div class="sub">CDC 기반 준실시간 레이크하우스 구축 · 운영 <span class="meta">PFCT · 2026.02 - 현재</span></div>
+  <div class="sub">CDC 기반 준실시간 레이크하우스 구축 · 운영</div>
 
-  <figure class="arch"><img src="arch-databricks.png" alt="Aurora MySQL에서 DMS CDC와 S3 Landing을 거쳐 Databricks의 Spark Fan-out Job이 Bronze에 MERGE하고, Silver를 거쳐 Gold로 이어지며, BI용 Gold는 Superset과 SQL Warehouse · Notebook에서 조회하고, 시맨틱 레이어용 Gold는 OWL Ontology로 이어지는 구조"></figure>
-
-  <h3><span class="n">1.</span>배경 및 목표</h3>
-  <ul>
-    <li>운영 DB를 DMS로 Redshift에 직접 복제하는 구조로, 적재 작업이 Redshift 실행 시간의 58% ~ 최대 99.8%를 차지해 조회 성능 저하. 적재 · 조회 컴퓨트 분리 필요</li>
-    <li>데이터를 다시 만들려면 운영 DB를 재조회해야 하고, 변경 이력 · 삭제 기록이 남지 않으며 Redshift VARCHAR 한도(64KB)를 넘는 값은 잘려 원본 보존 불가</li>
-    <li>약 1,600개 테이블을 실제 조회 패턴에 맞는 주기로 적재하되, 일 DBU 비용 상한 안에서 운영</li>
-  </ul>
-
-  <h3><span class="n">2.</span>기술 스택 및 환경</h3>
-  <ul>
-    <li>Python, Spark, Databricks, Delta Lake, AWS DMS, S3, Aurora MySQL, Redshift, Airflow</li>
-    <li>DMS CDC 태스크 30개 이상의 AWS 클라우드 환경</li>
-    <li>약 1,600개 테이블, 수십TB 규모 데이터</li>
-  </ul>
-
-  <h3><span class="n">3.</span>주요 업무 및 상세 역할</h3>
-  <ul>
-    <li>Tech Proposal 작성 → PoC → 설계 및 구축까지 주도</li>
-    <li>메달리온 계층별 S3 버킷 · Unity Catalog 구조와 권한 · 라이프사이클 정책 설계</li>
-    <li>Aurora 스냅샷 S3 Export 기반 초기 풀로드 설계 · 수행</li>
-    <li>DMS CDC → S3 Landing → Delta Lake Bronze 준실시간 적재 아키텍처 설계 · 개발</li>
-    <li>Fan-out 스트리밍 Job 설계 및 MERGE 성능 최적화</li>
-    <li>Landing ↔ Bronze 전수 정합성 검증(DQ) 체계 구현</li>
-  </ul>
-
-  <h3><span class="n">4.</span>비즈니스 가치 및 기술적 성과</h3>
-  <ul>
-    <li>메달리온 계층별 S3 버킷 · Unity Catalog 구조를 설계하고 권한 · 라이프사이클 정책으로 접근 통제 · 스토리지 관리 기준 확립</li>
-    <li>Read Replica 풀로드의 성능 저하 · 장시간 적재를 Aurora 스냅샷 S3 Export로 바꿔, 운영 DB 부하 없이 <b>수십TB 초기 적재</b></li>
-    <li>준실시간이 필요한 <b>약 200개 테이블</b>은 CDC 경로로 <b>E2E Latency p99 30초</b> 이내 적재, 나머지는 배치 레이어로 분리</li>
-    <li>테이블별 스트림 구조(DLT)를 스키마당 스트림 하나가 테이블별로 분배 · MERGE하는 Fan-out Job으로 재설계하여, <b>CPU 75% · 메모리 66% · Compute 비용 39% 절감</b></li>
-    <li>Execution Plan 분석으로 NULL 허용 머지 키(&lt;=&gt;)가 Data Skipping을 막아 전체 스캔하는 원인을 찾고, 키 범위 조건 추가와 &lt;=&gt; 제한 적용으로 <b>Merge 시간 73% 단축</b></li>
-    <li>약 1,600개 테이블 전수 정합성 검증(DQ)을 자동화하여 <b>적재 누락 31만 건 · CDC 순서 오류 15만 건</b>을 탐지하고, 멱등한 조건부 MERGE로 복구하여 <b>최종 누락 0건</b> 달성</li>
-    <li>Redshift 감사 로그 · Airflow DAG 전수 분석으로 테이블을 실시간 · 6시간 · 일 배치로 등급화, 등급별 Job 클러스터 최적화로 <b>일 DBU $100 이내</b> 달성</li>
-  </ul>
-</article>
-
-<!-- 2 -->
-<article>
-  <h2>데이터 분석 전용 온톨로지 · 시맨틱 레이어 구축</h2>
-  <div class="sub">분석용 Data Mart 및 지표 표준화 질의 엔진 개발 <span class="meta">PFCT · 2026.03 - 2026.11</span></div>
-
-  <figure class="arch"><img src="arch-semantic.png" alt="현업 질문을 LLM이 닫힌 선택지로 의도만 추출하고, OWL 시맨틱 레이어의 정의로 실행 전 검증한 뒤 SQL 컴파일러가 분석용 Data Mart에 실행하는 질의 구조"></figure>
+  <figure class="arch"><img src="arch-databricks.png" alt="Aurora MySQL에서 DMS CDC로, 외부 데이터는 Airflow로 S3 Landing에 들어오고, Databricks의 Spark Fan-out Job이 Bronze에 MERGE한 뒤 Silver를 거쳐 BI · B2B · Admin용 Gold로 나뉘며, BI는 Superset과 SQL Warehouse · Notebook에서, B2B · Admin은 담당자가 직접 쿼리해 활용하는 구조"></figure>
 
   <h3><span class="n">1.</span>배경 및 목표</h3>
   <ul>
-    <li>데이터 분석가들이 의미가 겹치는 테이블과 중복 컬럼 때문에 어떤 테이블을 써야 할지 판단하기 어려워, 분석용 데이터 정리와 질의 체계 개선을 요청</li>
-    <li>사내 공용 에이전트의 분석용 온톨로지가 원천 테이블을 그대로 매핑해, 같은 질문에도 다른 답 발생(정답률 17%, 일관성 30%)</li>
-    <li>금융 데이터 특성상 정확성 · 일관성이 필수이며, 흩어진 지표 정의를 한 곳으로 모을 필요가 있음</li>
+    <li>Redshift의 적재 리소스 편중(최대 95%), 변경 이력 미보존, 대용량 JSON 적재 한계를 해결하려 레이크하우스로 전환</li>
   </ul>
 
-  <h3><span class="n">2.</span>기술 스택 및 환경</h3>
+  <h3><span class="n">2.</span>환경</h3>
   <ul>
-    <li>Python, SQL, OWL/RDF(Turtle), Redshift, LLM(Claude), AWS EKS, ECR, S3</li>
-    <li>사내 DW의 대출 · 투자 · 신용 도메인 테이블 환경</li>
+    <li>인터넷망 · 폐쇄망 분리 환경의 AWS 인프라(Aurora MySQL · DMS · Redshift), EKS 기반 Airflow 및 Databricks Lakehouse</li>
+    <li>수십 TB 규모의 데이터와 약 1,600개 테이블 처리 환경 (DMS CDC 태스크 30개 이상)</li>
   </ul>
 
-  <h3><span class="n">3.</span>주요 업무 및 상세 역할</h3>
+  <h3><span class="n">3.</span>주요 업무 및 역할</h3>
   <ul>
-    <li>Redshift 대출 도메인 테이블 약 250개의 중복 · 구조 분석 및 분석용 Data Mart 설계 · 구축</li>
-    <li>OWL 기반 데이터 · 지표 정의 계층 설계</li>
-    <li>LLM 질의 의도 추출 · 실행 전 검증 · SQL 컴파일러 구조의 질의 엔진 설계 · 개발</li>
-    <li>정답지 기반 정확도 · 일관성 측정 하네스 및 테스트 체계 개발</li>
+    <li>Tech Proposal 작성부터 PoC, 아키텍처 설계 및 구축까지 프로젝트 전반 주도</li>
+    <li>메달리온 아키텍처 기반 S3 버킷 · Unity Catalog 구조 및 권한 · 라이프사이클 정책을 설계해 접근 통제 · 스토리지 관리 기준 확립</li>
+    <li>Aurora 스냅샷 S3 Export 초기 적재 및 DMS CDC → S3 Landing → Delta Lake Bronze 준실시간 파이프라인 설계 · 개발</li>
+    <li>Landing ↔ Bronze 전수 정합성 검증, E2E 지연 · 메모리 추적과 System Tables · SQL Alert 기반 비용 · 실패 알림 구축</li>
+    <li>Bronze → Silver 데이터 정제 · 표준화(가명화 · 스키마 통일 · 타임존 정규화 · NULL 처리 · 데이터 품질 검증)</li>
+    <li>Airflow DAG 약 400개의 Redshift 처리를 Databricks로 이관해 Airflow는 오케스트레이션만 담당하도록 분리</li>
   </ul>
 
-  <h3><span class="n">4.</span>비즈니스 가치 및 기술적 성과</h3>
+  <h3><span class="n">4.</span>주요 성과 및 트러블슈팅</h3>
   <ul>
-    <li>Redshift에 파편화된 <b>약 250개 대출 도메인 테이블</b>의 중복 테이블 · 컬럼과 구조를 분석하고, 업무 흐름 기준으로 통합 · 재구성해 기준 테이블이 하나인 분석용 Data Mart 구축</li>
-    <li>단계별 출력을 비교하는 측정 하네스로 불일치 원인을 분리하고, LLM은 질의 의도만 구조화해 추출하고 코드가 SQL을 생성하는 구조로 재설계</li>
-    <li>현업 질문 61문항 × 20회 반복 테스트에서 기존 대비 <b>정답률 17% → 98%</b>, 동일 질문 응답 <b>일관성 30% → 98%</b> 개선</li>
-    <li>동일 테스트 기준 <b>응답 시간 91% 단축</b>(416분 → 38분), <b>LLM 토큰 사용량 87% 절감</b>(134.8M → 17.2M)</li>
-  </ul>
-</article>
-<!-- IaC -->
-<article>
-  <h2>AWS 인프라 IaC 전환 및 AI Workspace 기반 운영 체계 구축</h2>
-  <div class="sub">Terraform 전환 · 폐쇄망 Databricks 통합 관리 <span class="meta">PFCT · 2026.07 - 2026.10</span></div>
-
-  <figure class="arch"><img src="arch-iac.png" alt="엔지니어가 팀 공용 AI Workspace에서 작업하면 PR 리뷰와 GitHub Actions, 검증 게이트를 거쳐 Terraform으로 AWS 운영 리소스에 적용하고, PR 머지 시 웹훅으로 CodeBuild가 폐쇄망 VPC 안에 띄운 1회성 Runner가 NAT로 GitHub 코드를 받아 VPCE를 통해 Databricks Workspace에 적용하며, 드리프트 감지 결과가 다시 Workspace로 돌아오는 구조"></figure>
-
-  <h3><span class="n">1.</span>배경 및 목표</h3>
-  <ul>
-    <li>데이터 AWS 계정의 리소스 1,700개 이상이 모두 콘솔로 만들어져, 변경 이력을 추적하거나 재현할 수 없고 운영 리소스가 의도치 않게 삭제 · 변경될 위험 상존</li>
-    <li>사람마다 작업 방식이 달라 같은 작업도 결과가 달라지고, 누가 무엇을 바꿨는지 남지 않음</li>
-    <li>망분리된 폐쇄망 환경의 Databricks Workspace까지 같은 방식으로 관리할 수 있는 체계 필요</li>
-  </ul>
-
-  <h3><span class="n">2.</span>기술 스택 및 환경</h3>
-  <ul>
-    <li>Terraform, AWS(VPC, VPC Endpoint, NAT Gateway, CodeBuild, EKS, Aurora, DMS, S3, IAM), Databricks, GitHub Actions, Claude Code</li>
-    <li>단일 운영 계정 리소스 1,700개 이상, 망분리 Databricks Workspace 환경</li>
-  </ul>
-
-  <h3><span class="n">3.</span>주요 업무 및 상세 역할</h3>
-  <ul>
-    <li>IaC 전환 필요성 건의 → Tech Proposal 작성 → PoC → 설계 및 구축까지 주도</li>
-    <li>전체 리소스 인벤토리 조사 및 네트워크 · 보안 · 데이터 스토어 · 컴퓨트 · 관측성 5개 레이어 Terraform import</li>
-    <li>팀 공용 AI Workspace와 하네스(읽기 전용 스킬, 의도 선언, CI 전용 적용) 설계 · 구현</li>
-    <li>AWS 실제 상태 대조 검증 게이트 및 드리프트 감지 체계 개발</li>
-    <li>폐쇄망 내 1회성 CodeBuild Runner 기반 Databricks Terraform 적용 파이프라인 구성</li>
-  </ul>
-
-  <h3><span class="n">4.</span>비즈니스 가치 및 기술적 성과</h3>
-  <ul>
-    <li>콘솔로 관리하던 AWS 리소스 <b>약 1,200개를 Terraform IaC로 전환</b>하고, 상태 일치 검증(<b>plan 변경 0건</b> · CloudTrail 쓰기 API 0회)으로 <b>무중단 이관</b></li>
-    <li>LLM 기반 Terraform 코드 생성 · 동기화 절차를 <b>팀 공용 AI Workspace</b>로 표준화해, 데이터 팀 누가 작업해도 같은 결과가 나오고 모든 변경 이력이 남는 IaC 운영 체계 구축</li>
-    <li>AI 에이전트는 읽기 전용, 적용은 PR 리뷰를 통과한 CI만 가능하게 하고, 삭제 · 교체가 생기는 변경은 의도 선언 없이는 차단해 <b>운영 리소스 사고 위험을 구조적으로 제거</b></li>
-    <li>AWS 실제 상태를 정답지로 대조하는 검증 게이트와 드리프트 감지로 콘솔 변경을 자동 탐지하고 <b>약 5분 내 코드로 재동기화</b></li>
-    <li>Terraform 코드 재생성 결과의 비결정적 순서 문제를 해결해 <b>변경 리뷰 범위 11만 줄 → 100줄</b>로 축소</li>
-    <li>PR 머지 시 웹훅으로 CodeBuild가 폐쇄망 안에 1회성 GitHub Runner를 띄워, NAT로 코드를 받아 VPCE(PrivateLink)로 Databricks에 apply하고 결과를 GitHub에 남기도록 구성해 <b>망분리를 유지한 채 폐쇄망 Databricks까지 IaC로 통합 관리</b></li>
+    <li>테이블별 DLT 스트림을 스키마당 하나의 Fan-out Job으로 통합해 <b>CPU 75% · 메모리 66% · Compute 비용 39% 절감</b></li>
+    <li>NULL-safe 비교 연산자로 막히던 Data Skipping을 일반 비교와 배치 키 범위 조건으로 전환하여 <b>Merge 시간 73% 단축</b></li>
+    <li>Read Replica 기반 Full Load를 Aurora 스냅샷 S3 Export 방식으로 전환해 운영 DB 부하 없이 <b>수십 TB 초기 적재</b></li>
+    <li>약 1,600개 테이블의 전수 DQ 검증으로 발견한 CDC 누락 31만 건을 복구해 <b>최종 누락 0건</b> 달성</li>
+    <li>SQL Warehouse 및 Compute 자원을 워크로드 특성에 맞게 설계 · 운영해 <b>일 DBU $100 미만</b> 유지</li>
+    <li>테이블별 적재 주기를 실시간 · 6시간 · 일 배치로 구분하고 파이프라인을 최적화해 준실시간 <b>E2E p99 1분 이내</b> 유지</li>
+    <li>주기적인 Realtime Job OOM의 원인(glibc malloc arena)을 찾아 네이티브 메모리 증가를 억제하고 <b>OOM 재발 0건</b> 달성</li>
   </ul>
 </article>
 
 <!-- 3 -->
 <article>
   <h2>Hadoop Ecosystem 기반 플랫폼 성능 최적화 및 고도화</h2>
-  <div class="sub">NH 금융 빅데이터 개인신용정보 파기 프로세스 성능 개선 <span class="meta">(주)디딤365 · 2025.04 - 2025.08</span></div>
+  <div class="sub">NH 금융 빅데이터 개인신용정보 파기 프로세스 성능 개선</div>
 
-  <figure class="arch"><img src="arch-deletion.png" alt="Oozie가 실행하는 Spark Application이 준비 · 백업 · 집계 · 파기 · 후처리 단계를 거치며 파티션 단위 Job을 병렬 제출하고, Hadoop 클러스터(HDFS · YARN)의 Hive 원본과 백업 테이블을 읽고 쓰며, MySQL 작업 상태 DB로 재실행 지점을 관리하는 구조"></figure>
+  <figure class="arch"><img src="arch-deletion.png" alt="Oozie가 트리거한 YARN 위 Spark Application에서 Driver가 준비 · 백업 · 선집계 · 파기 · 후처리 단계마다 파티션 Job을 멀티 스레드로 동시 제출해 Executor 슬롯을 채우고, HDFS의 Hive 원본 · 백업 테이블을 읽고 INSERT OVERWRITE로 쓰며, MySQL 작업 상태 DB로 재실행 지점을, Kerberos KDC로 Keytab 갱신을 관리하고, 선집계 결과를 금융감독원 제출용으로 내보내는 구조"></figure>
 
   <h3><span class="n">1.</span>배경 및 목표</h3>
   <ul>
-    <li>매년 데이터가 꾸준히 늘면서 기존 Hive 기반 데이터 처리 애플리케이션의 성능 저하. 개선 필요</li>
-    <li>금융감독원 제출용 데이터 처리 시간이 매년 늘어 제출 기한을 맞추기 어려워졌고, 장시간 작업이 중간에 실패하면 실패 지점부터 재처리하기 어려운 구조</li>
-    <li>장시간 실행되는 Spark 작업에서 Kerberos Ticket 만료로 발생하는 HDFS 인증 오류를 방지하고, 작업 연속성과 안정성 확보</li>
-    <li>운영 중 발생하는 플랫폼(애플리케이션)의 주요 이슈 해결</li>
+    <li>NH 금융 프로젝트로, 매년 늘어나는 데이터로 금융감독원 제출 기한이 빠듯해진 파기 프로세스의 처리 시간 단축 및 재처리 개선</li>
   </ul>
 
-  <h3><span class="n">2.</span>기술 스택 및 환경</h3>
+  <h3><span class="n">2.</span>환경</h3>
   <ul>
-    <li>Java, Scala, Spring Boot, Spark, Hadoop, YARN, Hive, Zookeeper, Oozie, MySQL, Impala, Hue</li>
-    <li>30대 이상 규모의 Hadoop 클러스터 환경</li>
+    <li>폐쇄망 내 30대 이상 규모의 Hadoop 클러스터(HDFS · YARN · Hive · Oozie), Spark 2.4(AQE 미지원), Kerberos 인증 환경</li>
     <li>테이블당 수십TB ~ 수백TB 이상의 데이터 환경</li>
   </ul>
 
-  <h3><span class="n">3.</span>주요 업무 및 상세 역할</h3>
+  <h3><span class="n">3.</span>주요 업무 및 역할</h3>
   <ul>
-    <li>성능 향상을 위한 프로세스 재설계, Spark · Hive 데이터 처리 애플리케이션 개발</li>
-    <li>데이터 처리 프로세스 리팩토링을 통해 집계 로직을 자동화하여 운영 효율성 향상</li>
-    <li>수백TB의 데이터를 활용하여 성능 및 안정성 검증</li>
+    <li>단계별 재실행과 INSERT OVERWRITE 기반 멱등성을 보장하는 백업 · 파기 프로세스 재설계 및 Spark · Hive 애플리케이션 개발</li>
+    <li>데이터 처리 프로세스를 리팩토링하고 집계 로직을 자동화하여 운영 효율성 향상</li>
     <li>Kerberos Keytab 기반 인증 갱신 체계를 적용하여 장시간 실행되는 Spark 작업의 Ticket 만료로 인한 인증 오류 방지</li>
-    <li>TCP Leak, Memory OOM 등 운영 환경에서 발생하는 플랫폼(애플리케이션)의 주요 이슈 해결</li>
+    <li>수백 TB 규모의 데이터를 활용한 성능 및 안정성 검증</li>
+    <li>TCP 연결 누수, 메모리 부족(OOM) 등 운영 환경에서 발생한 플랫폼 주요 이슈 해결</li>
   </ul>
 
-  <h3><span class="n">4.</span>비즈니스 가치 및 기술적 성과</h3>
+  <h3><span class="n">4.</span>주요 성과 및 트러블슈팅</h3>
   <ul>
-    <li>하나의 Spark 애플리케이션 안에서 파티션 단위 Job을 멀티 스레드로 동시 제출해 유휴 Executor 슬롯을 채우고, Spark UI로 Task 분포 · GC를 검증하여 약 1,100개 파기 작업의 <b>CPU 코어 사용률 20~30% → 80%, 처리 시간 70% 단축</b></li>
-    <li>한 번에 돌던 백업 · 파기 작업을 단계별로 나누고, 실패하면 <b>실패한 파티션부터 재실행</b>하도록 개선. 같은 파티션을 다시 돌려도 결과가 같도록 덮어쓰기(INSERT OVERWRITE) 방식으로 설계</li>
-    <li>파기 건수를 집계하려고 매번 4억 행 백업 테이블을 Join하고 사람이 다시 집계하던 과정을, 백업 시점에 파기 대상을 미리 표시하는 방식으로 바꿔 <b>전체 워크플로우 시간 80% 단축</b> 및 금융감독원 제출 집계 자동화</li>
-    <li>Hive 통계가 없어 작은 기준 테이블도 큰 테이블로 판단되어 Sort-Merge Join으로 처리되던 것을 Broadcast Join으로 바로잡아, 같은 자원에서 <b>처리량 20% 향상</b></li>
-    <li>Spark 쓰기 시 셔플 파티션 수만큼 파일이 쪼개져 쌓이던 Small File 문제를 데이터 크기에 맞춘 coalesce로 병합해, <b>NameNode 메타데이터 · 후속 조회 부하 감소</b></li>
-    <li>플랫폼 모듈 애플리케이션(Spring Boot)의 JVM Heap Dump 분석으로 Bean Lifecycle · Task 객체(Map)의 메모리 누수를, 예외 처리의 finally 누락으로 생긴 TCP Connection 누수를 찾아 제거하여 <b>월 장애 시간 90% 이상 감소, 가용성 99.9%</b> SLA 충족</li>
-    <li>프로젝트 성과로 고객사에 기술 역량을 인정받아 <b>후속 프로젝트 계약 유치</b>, 수억 원 규모 매출에 기여</li>
+    <li>Spark Driver의 작업 제출 병렬화로 약 1,100개 파기 Job의 <b>CPU 사용률 20~30% → 80%, 처리 시간 70% 단축</b></li>
+    <li>백업 시점 선집계로 4억 행 백업 테이블의 반복 Join을 제거해 <b>워크플로우 시간 80% 단축</b> 및 금융감독원 제출 집계 자동화</li>
+    <li>Hive 통계 수집과 Join 실행 계획 최적화로 Sort-Merge Join을 Broadcast Join으로 전환해 동일 자원 대비 <b>처리량 20% 향상</b></li>
+    <li>Spark 셔플 결과의 Small File 병합 전략 개선으로 <b>NameNode 메타데이터 관리 부담 및 파일 조회 부하 감소</b></li>
+    <li>Heap Dump 기반 메모리 · TCP Connection 누수 해결로 <b>월 장애 시간 90% 이상 감소</b>, 가용성 SLO(99.9%) 달성으로 SLA 충족</li>
   </ul>
 </article>
 
 <!-- 4 -->
 <article>
   <h2>Spark · Iceberg 기반 대규모 데이터 파이프라인 플랫폼 설계 · 개발</h2>
-  <div class="sub">Didim-DP Batch Cloud Solution 개발 <span class="meta">(주)디딤365 · 2024.07 - 2025.03</span></div>
+  <div class="sub">Didim-DP Batch Cloud Solution 개발</div>
 
-  <figure class="arch"><img src="arch-iceberg.png" alt="여러 소스에서 추출한 데이터를 DAG 파이프라인과 DB Lock 자원 스케줄러를 거쳐 Spark Standalone으로 S3 · MinIO의 Iceberg 테이블에 쓰고, Glue · Hive Metastore 카탈로그에 등록하며, ZooKeeper로 Failover하는 배치 플랫폼 구조"></figure>
+  <figure class="arch"><img src="arch-iceberg.png" alt="RDBMS(MySQL · Oracle · RDS · Aurora) · Object Storage · NAS · Hive에서 추출한 데이터를 DAG 파이프라인과 DB Lock 기반 자원 스케줄러(Meta DB)를 거쳐 Spark Standalone으로 Iceberg 테이블에 쓰고, 파일은 S3 · MinIO에, 테이블은 Hive Catalog(Hive Metastore)에 등록하며, Compaction · Snapshot 만료 · Orphan 정리 유지보수 Job을 DAG로 주기 트리거해 Spark에서 비동기 실행하고 ZooKeeper로 모듈과 Spark Master를 Active / Standby Failover하는 배치 플랫폼 구조"></figure>
 
   <h3><span class="n">1.</span>배경 및 목표</h3>
   <ul>
-    <li>클라우드를 점점 선호해가는 고객사 환경에 맞추기 위해, 기존 Hadoop 에코시스템에 종속된 아키텍처에서 벗어나 유연하게 동작하는 데이터 처리 플랫폼 필요</li>
-    <li>DB, Cloud Storage, NAS, Hive 등 다양한 엔드포인트에서 데이터를 효율적으로 추출 · 적재하는 구조 설계 및 구현</li>
-    <li>고정된 수집-변환-적재(ETL) 구조에서 벗어나, DAG 기반 파이프라인으로 분기 · 이벤트 · 병렬 · 조건별 처리 등 다양한 데이터 흐름 지원</li>
+    <li>Hadoop에 종속된 고정 ETL에서 벗어나 클라우드 · 온프레미스 어디서나 동작하는 DAG 기반 배치 플랫폼 구축</li>
   </ul>
 
-  <h3><span class="n">2.</span>기술 스택 및 환경</h3>
+  <h3><span class="n">2.</span>환경</h3>
   <ul>
-    <li>Java, Scala, Spring Boot, Spark, Iceberg, DuckDB, Zookeeper, MinIO, AWS S3, AWS Aurora, Hive, MySQL, Oracle, GitLab Runner</li>
-    <li>온프레미스 서버 7대 환경</li>
+    <li>폐쇄망 온프레미스 서버 7대, S3 호환 MinIO 스토리지와 Hive Metastore 카탈로그 환경</li>
     <li>일 평균 25억 건 데이터 처리 환경</li>
   </ul>
 
-  <h3><span class="n">3.</span>주요 업무 및 상세 역할</h3>
+  <h3><span class="n">3.</span>주요 업무 및 역할</h3>
   <ul>
-    <li>신규 플랫폼 필요성 직접 건의 → 아키텍처 설계 · 개발까지 주도</li>
+    <li>신규 플랫폼의 필요성을 직접 건의하고 아키텍처 설계 · 개발까지 주도</li>
     <li>Spark · Iceberg 기반 분산 데이터 처리 체계 및 플랫폼 아키텍처 설계 · 개발</li>
-    <li>Module H/A 구성 및 Failover 체계 설계 · 구현</li>
-    <li>Iceberg Expired Snapshot · Orphan File 관리 체계 구현</li>
+    <li>ZooKeeper 기반 모듈 이중화(H/A) · Spark Standalone Master 고가용성(HA) 구성과 Failover 체계 설계 · 구현</li>
+    <li>Iceberg Compaction · Expired Snapshot · Orphan File 정리를 Spark 비동기 Job으로 운영하는 관리 체계 구현</li>
     <li>Spark Standalone용 DB Lock 기반 자원 스케줄러 개발</li>
   </ul>
 
-  <h3><span class="n">4.</span>비즈니스 가치 및 기술적 성과</h3>
+  <h3><span class="n">4.</span>주요 성과 및 트러블슈팅</h3>
   <ul>
-    <li>Spark · Iceberg 기반 데이터 처리 체계를 신규 아키텍처로 설계 · 구현하여, 기존 Hadoop 기반 ETL 대비 <b>처리 시간 40% 단축</b> 및 HDFS 종속성 제거로 S3 · Glue 등 클라우드 확장성 확보</li>
-    <li>Module H/A 구성 및 Failover 체계 구현으로 장애 시 대기 노드로 자동 전환되도록 하여 <b>장애 자동 복구율 95% 이상</b> 달성</li>
-    <li>고정된 ETL 대신 DAG 기반 파이프라인으로 분기 · 이벤트 · 병렬 · 조건별 처리를 지원해, 고객사마다 다른 데이터 흐름을 별도 개발 없이 하나의 플랫폼에서 구성</li>
-    <li>Iceberg Expired Snapshot 및 Orphan File 관리를 자동화하여 <b>스토리지 사용량 30% 이상 절감</b>, 장기 운영 시 메타데이터 누적으로 인한 성능 저하 예방</li>
-    <li>Spark Standalone에 DB Lock 기반 자원 스케줄러를 구축해 Core · Memory 할당량과 SLA Queue별 작업 제출을 제어하고, Driver 병목에 따른 데드락을 방지해 <b>일 평균 800개 이상 배치 작업</b> 안정 처리</li>
-    <li><b>일 평균 25억 건</b> 이상의 대용량 데이터 처리 환경에서 성능 · 안정성을 검증하고, 금융권 고객사 프로젝트에 납품 · 운영</li>
+    <li>동시 제출된 Driver가 Worker 코어를 독점해 Executor가 뜨지 못하던 문제를 DB Lock 기반 자원 스케줄러로 해결</li>
+    <li>Core · Memory 할당량과 SLA Queue별 제출을 제어해 <b>일 평균 800개 이상 배치 작업</b>을 안정적으로 처리</li>
+    <li>Hadoop 고정 ETL을 Spark · Iceberg 기반 DAG 파이프라인(분기 · 이벤트 · 병렬 · 조건)으로 전환해 <b>처리 시간 40% 단축</b></li>
+    <li>HDFS 종속성을 제거해 S3 · Aurora 등 <b>클라우드로 확장 가능한 구조</b> 확보</li>
+    <li>Snapshot · Orphan File 유지보수 Job을 Spark로 비동기 실행해 <b>스토리지 사용량 30% 이상 절감</b>, 메타데이터 성능 저하 예방</li>
+    <li>ZooKeeper 기반 H/A로 장애 시 대기 노드 자동 전환, <b>장애 자동 복구율 95% 이상</b></li>
+    <li><b>일 평균 25억 건</b> 처리 환경에서 성능 · 안정성을 검증해 실제 금융권 S카드 고객사에 납품 · 운영</li>
   </ul>
+</article>
+
+<!-- IaC -->
+<article>
+  <h2>AWS 인프라 IaC 전환 및 AI Workspace 기반 운영 체계 구축</h2>
+  <div class="sub">Terraform 전환 · 망분리 Databricks 통합 관리</div>
+
+  <figure class="arch"><img src="arch-iac.png" alt="엔지니어가 팀 공용 AI Workspace에서 작업하면 PR 리뷰와 GitHub Actions, 검증 게이트를 거쳐 Terraform으로 AWS 운영 리소스에 적용하고, PR 머지 시 웹훅으로 CodeBuild가 폐쇄망 VPC 안에 띄운 1회성 Runner가 NAT로 GitHub 코드를 받아 VPCE를 통해 Databricks Workspace에 적용하며, 드리프트 감지 결과가 다시 Workspace로 돌아오는 구조"></figure>
+
+  <h3><span class="n">1.</span>배경 및 목표</h3>
+  <ul>
+    <li>콘솔로 만든 리소스 1,700개 이상을 변경 이력과 재현 없이 운영해, 망분리 Databricks까지 코드로 관리하는 체계 구축</li>
+  </ul>
+
+  <h3><span class="n">2.</span>환경</h3>
+  <ul>
+    <li>단일 운영 AWS 계정 리소스 1,700개 이상, 망분리 Databricks Workspace 환경</li>
+  </ul>
+
+  <h3><span class="n">3.</span>주요 업무 및 역할</h3>
+  <ul>
+    <li>IaC 전환의 필요성을 건의하고 Tech Proposal 작성부터 PoC, 설계와 구축까지 주도</li>
+    <li>전체 리소스 인벤토리 조사 및 네트워크 · 보안 · 데이터 스토어 · 컴퓨트 · 관측성 5개 레이어 Terraform import</li>
+    <li>팀 공용 AI Workspace와 하네스(읽기 전용 스킬, 의도 선언, CI 전용 적용) 설계 · 구현</li>
+    <li>AWS 실제 상태 대조 검증 게이트 및 Drift 감지 체계 개발</li>
+    <li>망분리 환경 내 1회성 CodeBuild Runner 기반 Databricks Terraform 적용 파이프라인 구성</li>
+  </ul>
+
+  <h3><span class="n">4.</span>주요 성과 및 트러블슈팅</h3>
+  <ul>
+    <li>이력 · 재현 없이 콘솔로 운영하던 리소스를 5개 레이어로 import하고 상태 일치 검증을 거쳐 <b>1,700개 이상 리소스 무중단 IaC 전환</b></li>
+    <li>망분리 Databricks 환경에 PR 머지 웹훅으로 1회성 CodeBuild Runner를 띄워 VPCE로 apply, <b>망분리를 유지한 채 IaC 통합 관리</b></li>
+    <li>사람마다 다른 작업 방식을 LLM 기반 Terraform 생성 · 동기화와 팀 공용 AI Workspace로 표준화해 <b>같은 결과와 변경 이력</b> 확보</li>
+    <li>AI는 읽기 전용, 적용은 CI만 수행하며 삭제와 교체에는 의도 선언을 필수로 해 <b>운영 리소스 사고 위험을 구조적으로 제거</b></li>
+    <li>Drift 감지로 콘솔 변경을 자동 탐지해 <b>약 5분 내 코드로 재동기화</b></li>
+  </ul>
+</article>
+
+<!-- 오픈소스 -->
+<article>
+  <h2>대표 오픈소스 기여 ①</h2>
+  <h3><span class="n">1.</span>Apache Iceberg · 벡터화 읽기의 Position Delete 검사 최적화 (<a class="pr" href="https://github.com/apache/iceberg/pull/18027">#18027</a>)</h3>
+  <figure class="arch"><img src="oss-18027.png" alt="AS-IS는 배치의 행마다 isDeleted(pos)를 호출해 Roaring Bitmap의 같은 컨테이너를 N번 다시 찾고, TO-BE는 배치 범위 [start, end)를 forEachInRange 한 번으로 넘겨 forAllInRange로 한 번만 순회해 Delete 검사 CPU를 최대 9.3배 줄인 구조"></figure>
+  <h4>문제 및 원인</h4>
+  <ul>
+    <li>Spark 벡터화 읽기에서 행마다 <code>isDeleted(pos)</code>를 호출하며 동일한 Roaring Bitmap 컨테이너를 반복 탐색</li>
+    <li><code>async-profiler</code>로 Delete 검사가 스캔 CPU의 약 21%를 차지하는 병목임을 확인</li>
+  </ul>
+  <h4>주요 작업</h4>
+  <ul>
+    <li>Core에 <code>forEachInRange(start, end, consumer)</code> API를 추가해 행 단위 검사를 범위 단위 단일 순회로 최적화</li>
+    <li>Equality Delete 경로는 기존 로직을 유지하고, 7개 테이블의 <code>count · sum · min/max</code>로 정합성 검증</li>
+    <li>삭제 밀도별 반복 벤치마크 및 CPU 아키텍처 3종, 로컬/S3, 분산 클러스터에서 성능 재현</li>
+    <li>Iceberg Sync Meeting 정식 안건으로 제안 및 채택</li>
+  </ul>
+  <h4>주요 성과</h4>
+  <ul>
+    <li>Delete 검사 CPU 최대 <b>9.3배 감소</b>, <code>buildIsDeleted</code> CPU <b>14.9 ~ 18.9배 감소</b></li>
+    <li>삭제 밀도별 CPU 사용량 <b>2.6 ~ 9.3배 감소</b></li>
+    <li>Narrow Projection Query <b>End-to-End 13 ~ 19% 단축</b></li>
+    <li>Spark 4.2 머지 후 3.5 · 4.0 · 4.1에 직접 백포트 (<a class="pr" href="https://github.com/apache/iceberg/pull/18207">#18207</a>)</li>
+    <li>관련 글 작성: <a class="pr" href="https://daehong770.me.kr/posts/iceberg-dv-anatomy">Iceberg V3 Deletion Vector 성능 해부 및 CPU 레벨 최적화</a> · <a class="pr" href="https://daehong770.me.kr/posts/iceberg-dv-upstream">Deletion Vector 최적화와 Upstream 기여</a></li>
+  </ul>
+
+</article>
+
+<article>
+  <h2>대표 오픈소스 기여 ②</h2>
+  <h3><span class="n">2.</span>Apache Paimon · Partial-update 정합성 버그 수정 (<a class="pr" href="https://github.com/apache/paimon/pull/11711">#11711</a>)</h3>
+  <figure class="arch"><img src="oss-11711.png" alt="같은 키로 +I(1, 10, 100), -D(1, 10, 100), +I(1, null, 200)이 들어올 때 AS-IS는 읽기 시 병합 결과가 (1, 10, 200)이고 Full Compaction 후에는 (1, null, 200)이라 결과가 달랐고, TO-BE는 DELETE 뒤 첫 INSERT에서 새 행을 시작해 두 경우 모두 (1, null, 200)으로 일치하는 구조"></figure>
+  <h4>문제 및 원인</h4>
+  <ul>
+    <li><code>partial-update.remove-record-on-delete</code>에서 DELETE 뒤 병합 상태가 남아 INSERT의 NULL 필드가 이전 값 유지</li>
+    <li><b>예시 :</b> <code>+I(1, 10, 100)</code> → <code>-D</code> → <code>+I(1, null, 200)</code> 입력 시 읽기 <code>(1, 10, 200)</code>, Compaction 후 <code>(1, null, 200)</code></li>
+  </ul>
+  <h4>주요 작업</h4>
+  <ul>
+    <li><code>PartialUpdateMergeFunction</code>이 DELETE 뒤 첫 INSERT에서 병합 상태를 초기화하고 새 행으로 병합하도록 수정</li>
+    <li>master에서 실패하는 재현 테스트 2개(<code>PartialUpdateMergeFunctionTest</code>, <code>PrimaryKeySimpleTableTest</code>) 추가</li>
+  </ul>
+  <h4>주요 성과</h4>
+  <ul>
+    <li>DELETE 뒤 병합 상태가 남던 문제를 해결해 <b>읽기 시점과 Full Compaction 이후 조회 결과의 정합성 보장</b></li>
+  </ul>
+
 </article>
 
 </div>

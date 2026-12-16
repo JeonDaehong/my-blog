@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#fff}
+svg{display:block;font-family:Helvetica,Arial,"Malgun Gothic",sans-serif;font-size:15px;fill:#222}
+.b{stroke-width:1.3}
+.n{fill:#f5f5f5;stroke:#666}
+.r{fill:#dae8fc;stroke:#6c8ebf}
+.x{fill:#f8cecc;stroke:#b85450}
+.o{fill:#d5e8d4;stroke:#82b366}
+.l{fill:none;stroke:#222;stroke-width:1.3}
+.g{fill:none;stroke:#888;stroke-width:1.3;stroke-dasharray:5 4}
+text{dominant-baseline:middle;text-anchor:middle}
+</style></head><body>
+<svg width="870" height="430" viewBox="0 0 870 430" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+
+<!-- 같은 키 레코드 -->
+<text x="115" y="125" style="font-size:13px;fill:#555">key = 1</text>
+<rect class="b r" x="30" y="145" width="170" height="36" rx="3"/><text x="115" y="164">+I (1, 10, 100)</text>
+<rect class="b r" x="30" y="205" width="170" height="36" rx="3"/><text x="115" y="224">−D (1, 10, 100)</text>
+<rect class="b r" x="30" y="265" width="170" height="36" rx="3"/><text x="115" y="284">+I (1, null, 200)</text>
+<path class="l" d="M115,181 V203" marker-end="url(#a)"/>
+<path class="l" d="M115,241 V263" marker-end="url(#a)"/>
+
+<path class="l" d="M200,223 H240 V110 H278" marker-end="url(#a)"/>
+<path class="l" d="M240,223 V320 H278" marker-end="url(#a)"/>
+
+<!-- AS-IS -->
+<rect class="g" x="280" y="20" width="560" height="180" rx="4"/>
+<text x="296" y="40" style="text-anchor:start;font-weight:bold">AS-IS</text>
+<rect class="b n" x="330" y="62" width="200" height="40" rx="3"/><text x="430" y="83">읽기 시 병합</text>
+<rect class="b n" x="330" y="132" width="200" height="40" rx="3"/><text x="430" y="153">Full Compaction 후</text>
+<path class="l" d="M530,82 H608" marker-end="url(#a)"/>
+<path class="l" d="M530,152 H608" marker-end="url(#a)"/>
+<rect class="b x" x="610" y="62" width="190" height="40" rx="3"/><text x="705" y="83">(1, 10, 200)</text>
+<rect class="b n" x="610" y="132" width="190" height="40" rx="3"/><text x="705" y="153">(1, null, 200)</text>
+<text x="705" y="118" style="font-size:22px;fill:#b85450">≠</text>
+
+<!-- TO-BE -->
+<rect class="g" x="280" y="230" width="560" height="180" rx="4"/>
+<text x="296" y="250" style="text-anchor:start;font-weight:bold">TO-BE (#11711)</text>
+<rect class="b n" x="330" y="272" width="200" height="40" rx="3"/><text x="430" y="293">읽기 시 병합</text>
+<rect class="b n" x="330" y="342" width="200" height="40" rx="3"/><text x="430" y="363">Full Compaction 후</text>
+<path class="l" d="M530,292 H608" marker-end="url(#a)"/>
+<path class="l" d="M530,362 H608" marker-end="url(#a)"/>
+<rect class="b o" x="610" y="272" width="190" height="40" rx="3"/><text x="705" y="293">(1, null, 200)</text>
+<rect class="b o" x="610" y="342" width="190" height="40" rx="3"/><text x="705" y="363">(1, null, 200)</text>
+<text x="705" y="328" style="font-size:22px;fill:#82b366">=</text>
+</svg>
+</body></html>
