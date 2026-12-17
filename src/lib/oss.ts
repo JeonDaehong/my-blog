@@ -43,6 +43,14 @@ export type Contribution = {
 };
 
 export const CONTRIBUTIONS: Contribution[] = [
+  { project: "paimon-rust", pr: 1594, impact: { ko: "컴팩션 2배", en: "Compaction 2×" }, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "lookup 파일 캐시에 최근 DV 유지", en: "Keep recent deletion vectors in the lookup cache" },
+    ko: "lookup 컴팩션이 파일을 오갈 때마다 deletion vector 를 다시 읽고 디코딩하던 것을, 최근에 쓴 것을 캐시하도록 바꿨습니다. 100만 키에 10% 갱신을 8번 돌린 측정에서 DV 읽기가 77,475번에서 8번으로 줄고 컴팩션이 약 69초에서 34초로 빨라졌습니다.",
+    en: "Cached recently used deletion vectors so lookup compaction stops re-reading them every time it switches files. With 1M keys and eight rounds of 10% updates, vector reads went from 77,475 to 8 and compaction from ~69 s to ~34 s." },
+  { project: "iceberg-rust", pr: 3835, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "중첩 equality 필드를 부모 struct 아래에 쓰기", en: "Write nested equality fields under their struct" },
+    ko: "EqualityDeleteWriter 가 struct 안의 equality 필드를 최상위 컬럼으로 쓰던 것을, Java 가 쓰고 읽는 중첩 레이아웃으로 고쳤습니다. Java 로 읽으면 부모 struct 가 null 로 읽히거나 required 필드 누락 오류가 나던 문제가 사라졌습니다.",
+    en: "Made EqualityDeleteWriter write a nested equality field under its parent struct, the layout Java writes and reads, so Java no longer reads the parent struct as null or fails on a missing required field." },
   { project: "paimon-rust", pr: 1568, impact: { ko: "집계 최대 49배", en: "Aggregation up to 49×" }, date: "26.12", tags: ["Performance", "Core"],
     title: { ko: "rbm32 · rbm64 합집합을 디코딩된 채로 유지", en: "Keep the rbm32 and rbm64 union decoded" },
     ko: "rbm32 · rbm64 집계가 행마다 비트맵을 풀고 다시 직렬화하던 것을, 합집합을 디코딩된 채로 들고 가도록 바꿨습니다. 키 하나에 10만 행일 때 rbm32 는 약 49배, rbm64 는 35초에서 27ms 로 빨라졌습니다.",
@@ -247,18 +255,10 @@ export const OPEN_PRS: Contribution[] = [
     title: { ko: "Data · MR : 지워진 컬럼의 equality delete 읽기", en: "Data, MR: equality deletes on dropped columns" },
     ko: "GenericReader 와 MR 입력 포맷도 지워진 컬럼의 equality delete 를 읽을 수 있게 고칩니다.",
     en: "Fixes GenericReader and the MR input format for equality deletes on dropped columns." },
-  { project: "paimon-rust", pr: 1594, date: "26.12", tags: ["Performance", "Core"],
-    title: { ko: "lookup 파일 캐시에 최근 DV 유지", en: "Keep recent deletion vectors in the lookup cache" },
-    ko: "lookup 컴팩션이 파일을 오갈 때마다 deletion vector 를 다시 읽고 디코딩하던 것을, 최근 것을 캐시해 줄입니다.",
-    en: "Caches recently used deletion vectors so lookup compaction stops re-reading them every time it switches files." },
   { project: "iceberg", pr: 19346, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "커밋 검증에서 지워진 eq delete 컬럼 찾기", en: "Find dropped equality delete columns in commit validation" },
     ko: "커밋 검증용 delete 인덱스가 현재 스키마만 보던 탓에 rewrite · overwrite 가 실패하던 문제를 고칩니다.",
     en: "Passes all table schemas to the commit-validation delete index, so rewrites and overwrites stop failing on dropped columns." },
-  { project: "iceberg-rust", pr: 3835, date: "26.12", tags: ["Bug Fix", "Core"],
-    title: { ko: "중첩 equality 필드를 부모 struct 아래에 쓰기", en: "Write nested equality fields under their struct" },
-    ko: "EqualityDeleteWriter 가 struct 안의 equality 필드를 최상위 컬럼으로 쓰던 것을, Java 와 같은 중첩 레이아웃으로 고칩니다.",
-    en: "Makes EqualityDeleteWriter write a nested equality field under its parent struct, the layout Java writes and reads." },
   { project: "paimon-rust", pr: 1549, date: "26.11", tags: ["Bug Fix", "Core"],
     title: { ko: "철회된 partial-update sum 이중 계산 수정", en: "Don't count a retracted partial-update sum twice" },
     ko: "병합이 철회로 시작하면 sum 이 이전 값을 두 번 세던 문제를 Java 수정과 같은 방식으로 고칩니다.",
@@ -292,7 +292,7 @@ export const ISSUES: Issue[] = [
   { project: "xtable", num: 1066, status: "open", date: "26.12", ko: "Paimon 소스가 deletion vector 를 무시해 삭제 행이 되살아남", en: "Paimon source ignores deletion vectors, so deleted rows come back" },
   { project: "xtable", num: 1065, status: "open", date: "26.12", ko: "전부 NULL 인 컬럼이 있으면 Paimon 동기화가 NPE 로 실패", en: "Paimon sync fails with an NPE when a column is all NULL" },
   { project: "iceberg", num: 19448, status: "open", date: "26.12", ko: "cleanExpiredMetadata 가 살아 있는 equality delete 의 스키마를 지울 수 있음", en: "cleanExpiredMetadata can remove a schema a live equality delete needs" },
-  { project: "iceberg-rust", num: 3834, status: "open", date: "26.12", ko: "EqualityDeleteWriter 가 중첩 equality 필드를 최상위 컬럼으로 씀", en: "EqualityDeleteWriter writes a nested equality field as a top-level column" },
+  { project: "iceberg-rust", num: 3834, status: "closed", date: "26.12", ko: "EqualityDeleteWriter 가 중첩 equality 필드를 최상위 컬럼으로 씀", en: "EqualityDeleteWriter writes a nested equality field as a top-level column" },
   { project: "paimon-rust", num: 1567, status: "closed", date: "26.11", ko: "rbm32 · rbm64 집계가 행마다 비트맵을 다시 직렬화", en: "rbm32 and rbm64 re-serialize the bitmap for every row" },
   { project: "paimon", num: 11501, status: "open", date: "26.11", ko: "remove-record-on-delete 에서 write buffer 안의 -D 뒤 +I 가 다른 writer 의 컬럼을 유지", en: "-D then +I in one write buffer keeps another writer's columns" },
   { project: "paimon-rust", num: 1543, status: "open", date: "26.11", ko: "병합이 철회로 시작하면 partial-update sum 이 두 번 셈", en: "Partial-update sum counts a retracted value twice" },
@@ -383,7 +383,7 @@ export type Review = {
 };
 
 /** 리뷰 상태를 확인한 날짜 */
-export const REVIEWS_AS_OF = "2026-12-17";
+export const REVIEWS_AS_OF = "2026-12-18";
 
 export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] = [
   {
@@ -410,7 +410,7 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 3756, status: "open", author: "Shekharrajak", ko: "name-mapped 읽기에서 null struct 유지", en: "Preserve null structs in name-mapped reads" },
       { pr: 3754, status: "open", author: "CaptainAni187", ko: "파티션 분할에서 처음 나온 순서 유지", en: "Keep first-occurrence order in the partition splitter" },
       { pr: 3717, status: "open", author: "SAMARTHJAISWAL", ko: "IN · NOT IN 바인딩 시 범위 밖 리터럴 제거", en: "Drop out-of-range literals when binding IN and NOT IN" },
-      { pr: 3332, status: "open", author: "fallintoplace", ko: "null 중첩 JSON 리터럴 허용", en: "Accept null nested JSON literals" },
+      { pr: 3332, status: "closed", author: "fallintoplace", ko: "null 중첩 JSON 리터럴 허용", en: "Accept null nested JSON literals" },
       { pr: 3333, status: "closed", author: "fallintoplace", ko: "raw 리터럴의 float overflow 거부", en: "Reject float overflow in raw literals" },
       { pr: 3438, status: "merged", author: "ewoodbury", ko: "하위 필드가 없을 때도 struct 존재 여부 유지", en: "Preserve struct presence when it has no child fields" },
       { pr: 3437, status: "merged", author: "zhangfengcdt", ko: "ID 없는 파일의 중첩 struct 를 null 로 읽기", en: "Read nested structs in files without field IDs as null" },
