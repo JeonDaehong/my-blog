@@ -134,7 +134,7 @@ function ContributionCard({ c, isKo, open }: { c: Contribution; isKo: boolean; o
         {open && (
           <span className="text-[12px] font-medium" style={{ color: "var(--pr-open)" }}>
             {c.tags[0] === "RFC" ? "RFC · " : ""}
-            {isKo ? "리뷰 중" : "In review"}
+            {c.approved ? (isKo ? "승인됨" : "Approved") : isKo ? "리뷰 중" : "In review"}
           </span>
         )}
         {c.impact && (

@@ -40,9 +40,15 @@ export type Contribution = {
   en: string;
   /** 측정한 개선 수치. 목록에서 강조해 보여준다 */
   impact?: { ko: string; en: string };
+  /** 열린 PR 에 GitHub 승인(APPROVED) 리뷰가 달렸을 때 */
+  approved?: boolean;
 };
 
 export const CONTRIBUTIONS: Contribution[] = [
+  { project: "xtable", pr: 1071, date: "26.12", tags: ["Bug Fix"],
+    title: { ko: "Paimon 데이터 파일 포맷 보고", en: "Report the file format of Paimon data files" },
+    ko: "ORC · Avro 로 쓴 Paimon 테이블도 Parquet 으로 보고되어, 동기화는 성공해도 Iceberg 쪽에서 읽지 못하던 문제를 고쳤습니다. 이제 실제 파일 포맷을 넘겨 ORC · Avro 테이블도 Iceberg 로 읽힙니다.",
+    en: "Reported the real file format of Paimon data files, so ORC and Avro tables synced to Iceberg can be read instead of failing as \"not a Parquet file\"." },
   { project: "paimon-rust", pr: 1594, impact: { ko: "컴팩션 2배", en: "Compaction 2×" }, date: "26.12", tags: ["Performance", "Core"],
     title: { ko: "lookup 파일 캐시에 최근 DV 유지", en: "Keep recent deletion vectors in the lookup cache" },
     ko: "lookup 컴팩션이 파일을 오갈 때마다 deletion vector 를 다시 읽고 디코딩하던 것을, 최근에 쓴 것을 캐시하도록 바꿨습니다. 100만 키에 10% 갱신을 8번 돌린 측정에서 DV 읽기가 77,475번에서 8번으로 줄고 컴팩션이 약 69초에서 34초로 빨라졌습니다.",
@@ -215,19 +221,15 @@ export const CONTRIBUTIONS: Contribution[] = [
 
 /** 아직 열려 있는 내 PR. 머지되면 CONTRIBUTIONS 로 옮긴다 */
 export const OPEN_PRS: Contribution[] = [
-  { project: "xtable", pr: 1071, date: "26.12", tags: ["Bug Fix"],
-    title: { ko: "Paimon 데이터 파일 포맷 보고", en: "Report the file format of Paimon data files" },
-    ko: "ORC · Avro 로 쓴 Paimon 테이블도 Parquet 으로 보고되어 Iceberg 쪽에서 읽지 못하던 문제를, 실제 파일 포맷을 넘기도록 고칩니다.",
-    en: "Reports the real file format of Paimon data files, so ORC and Avro tables synced to Iceberg can be read." },
   { project: "xtable", pr: 1070, date: "26.12", tags: ["Bug Fix"],
     title: { ko: "DV 있는 Paimon append 테이블 동기화 실패 처리", en: "Fail the sync on Paimon deletion vectors" },
     ko: "Paimon append 테이블의 deletion vector 를 무시해 삭제된 행이 Iceberg · Delta 에 남던 것을, 조용히 성공하지 않고 동기화를 실패시키도록 바꿉니다.",
     en: "Fails the sync when a Paimon append table has deletion vectors, instead of reporting success while deleted rows stay in the targets." },
-  { project: "xtable", pr: 1069, date: "26.12", tags: ["Bug Fix"],
+  { project: "xtable", pr: 1069, approved: true, date: "26.12", tags: ["Bug Fix"],
     title: { ko: "min/max 통계 없는 Paimon 컬럼의 NPE 수정", en: "NPE on Paimon columns without min/max" },
     ko: "값이 전부 NULL 인 컬럼이 있으면 Iceberg · Delta · Hudi 타깃 동기화가 NullPointerException 으로 실패하던 문제를 고칩니다.",
     en: "Fixes the NullPointerException in the Iceberg, Delta and Hudi targets when a Paimon column has no min and max stats." },
-  { project: "iceberg-rust", pr: 3919, date: "26.12", tags: ["Bug Fix", "Core"],
+  { project: "iceberg-rust", pr: 3919, approved: true, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "원본 컬럼이 지워진 void 파티션 필드 바인딩", en: "Bind void partition fields of dropped columns" },
     ko: "void 파티션 필드의 원본 컬럼을 지운 테이블에 커밋이 실패하던 문제를, Java 처럼 void 필드의 호환성 검사를 건너뛰어 고칩니다.",
     en: "Skips the compatibility check for void partition fields, as Java does, so commits no longer fail after their source column is dropped." },
@@ -255,7 +257,7 @@ export const OPEN_PRS: Contribution[] = [
     title: { ko: "Data · MR : 지워진 컬럼의 equality delete 읽기", en: "Data, MR: equality deletes on dropped columns" },
     ko: "GenericReader 와 MR 입력 포맷도 지워진 컬럼의 equality delete 를 읽을 수 있게 고칩니다.",
     en: "Fixes GenericReader and the MR input format for equality deletes on dropped columns." },
-  { project: "iceberg", pr: 19346, date: "26.12", tags: ["Bug Fix", "Core"],
+  { project: "iceberg", pr: 19346, approved: true, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "커밋 검증에서 지워진 eq delete 컬럼 찾기", en: "Find dropped equality delete columns in commit validation" },
     ko: "커밋 검증용 delete 인덱스가 현재 스키마만 보던 탓에 rewrite · overwrite 가 실패하던 문제를 고칩니다.",
     en: "Passes all table schemas to the commit-validation delete index, so rewrites and overwrites stop failing on dropped columns." },
@@ -287,7 +289,7 @@ export type Issue = {
 
 /** 직접 연 이슈. 질문 · 문의성 이슈는 뺐다 */
 export const ISSUES: Issue[] = [
-  { project: "xtable", num: 1068, status: "open", date: "26.12", ko: "Paimon 소스가 ORC · Avro 파일을 Parquet 으로 보고", en: "Paimon source reports ORC and Avro files as Parquet" },
+  { project: "xtable", num: 1068, status: "closed", date: "26.12", ko: "Paimon 소스가 ORC · Avro 파일을 Parquet 으로 보고", en: "Paimon source reports ORC and Avro files as Parquet" },
   { project: "iceberg-rust", num: 3899, status: "open", date: "26.12", ko: "주석 없는 BYTE_ARRAY 문자열과 반대 isAdjustedToUTC 타임스탬프를 읽지 못함", en: "Unannotated BYTE_ARRAY strings and opposite isAdjustedToUTC timestamps don't read" },
   { project: "xtable", num: 1066, status: "open", date: "26.12", ko: "Paimon 소스가 deletion vector 를 무시해 삭제 행이 되살아남", en: "Paimon source ignores deletion vectors, so deleted rows come back" },
   { project: "xtable", num: 1065, status: "open", date: "26.12", ko: "전부 NULL 인 컬럼이 있으면 Paimon 동기화가 NPE 로 실패", en: "Paimon sync fails with an NPE when a column is all NULL" },
@@ -383,7 +385,7 @@ export type Review = {
 };
 
 /** 리뷰 상태를 확인한 날짜 */
-export const REVIEWS_AS_OF = "2026-12-18";
+export const REVIEWS_AS_OF = "2026-12-19";
 
 export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] = [
   {
@@ -396,8 +398,6 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 3522, status: "merged", author: "ump45nose", ko: "date 컬럼 bounds 를 timestamp 로 승격", en: "Promote date column bounds to timestamp" },
       { pr: 3331, status: "merged", author: "fallintoplace", ko: "유한하지 않은 decimal 값 거부", en: "Reject non-finite decimal values" },
       { pr: 3907, status: "open", author: "Anoshor", ko: "파티션 요약이 모자란 매니페스트에서 panic 대신 오류", en: "Error instead of panic on manifests with too few partition summaries" },
-      { pr: 3906, status: "open", author: "HyukjinKwon", ko: "파티션 식별에 spec ID 포함", en: "Include spec ID in partition identity" },
-      { pr: 3905, status: "open", author: "HyukjinKwon", ko: "이름이 바뀐 컬럼 프로젝션 시 필드 정체성 유지", en: "Preserve field identity when projecting renamed columns" },
       { pr: 3882, status: "open", author: "brunoalano", ko: "스캔이 drop 되면 delete 파일 로딩 중단", en: "Abort delete file loads when the scan is dropped" },
       { pr: 3872, status: "open", author: "gengliangwang", ko: "스펙 필드 이름으로 쓴 V1 매니페스트 리스트 파일 수 읽기", en: "Read V1 manifest list file counts written with spec field names" },
       { pr: 3871, status: "open", author: "Goldloli", ko: "chrono 범위 밖 datum 을 panic 없이 포맷", en: "Format datums outside chrono's range without panicking" },
@@ -410,6 +410,8 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 3756, status: "open", author: "Shekharrajak", ko: "name-mapped 읽기에서 null struct 유지", en: "Preserve null structs in name-mapped reads" },
       { pr: 3754, status: "open", author: "CaptainAni187", ko: "파티션 분할에서 처음 나온 순서 유지", en: "Keep first-occurrence order in the partition splitter" },
       { pr: 3717, status: "open", author: "SAMARTHJAISWAL", ko: "IN · NOT IN 바인딩 시 범위 밖 리터럴 제거", en: "Drop out-of-range literals when binding IN and NOT IN" },
+      { pr: 3906, status: "closed", author: "HyukjinKwon", ko: "파티션 식별에 spec ID 포함", en: "Include spec ID in partition identity" },
+      { pr: 3905, status: "closed", author: "HyukjinKwon", ko: "이름이 바뀐 컬럼 프로젝션 시 필드 정체성 유지", en: "Preserve field identity when projecting renamed columns" },
       { pr: 3332, status: "closed", author: "fallintoplace", ko: "null 중첩 JSON 리터럴 허용", en: "Accept null nested JSON literals" },
       { pr: 3333, status: "closed", author: "fallintoplace", ko: "raw 리터럴의 float overflow 거부", en: "Reject float overflow in raw literals" },
       { pr: 3438, status: "merged", author: "ewoodbury", ko: "하위 필드가 없을 때도 struct 존재 여부 유지", en: "Preserve struct presence when it has no child fields" },
@@ -500,14 +502,14 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
     items: [
       { pr: 19473, status: "open", author: "jin-won-park", ko: "startsWith residual 의 null 파티션 값 처리", en: "Handle null partition values in startsWith residuals" },
       { pr: 19436, status: "open", author: "Shahzeb-DataEngineer", ko: "lt · ltEq 가 NULL 과 매칭되던 문제", en: "lt/ltEq matching NULL values in evaluators" },
-      { pr: 19427, status: "open", author: "HyukjinKwon", ko: "position delete 재작성 그룹에서 파티션 스펙 섞지 않기", en: "Don't mix partition specs in position delete rewrite groups" },
+      { pr: 19427, status: "closed", author: "HyukjinKwon", ko: "position delete 재작성 그룹에서 파티션 스펙 섞지 않기", en: "Don't mix partition specs in position delete rewrite groups" },
       { pr: 18626, status: "merged", author: "kinolaev", ko: "추가된 데이터 파일은 동시 DV 검증 생략", en: "Skip concurrent DV validation for added data files" },
       { pr: 18478, status: "merged", author: "jiwen624", ko: "timestamp_ns 파티션 IN/NOT IN 오류", en: "Fix IN/NOT IN on timestamp_ns partitions" },
       { pr: 18997, status: "open", author: "regadas", ko: "ManifestReader 에 addedFiles·deletedFiles 추가", en: "Add addedFiles and deletedFiles to ManifestReader" },
       { pr: 18993, status: "open", author: "fmorillo7694", ko: "v4 테이블에서 새 equality delete 거부", en: "Reject new equality deletes in v4 tables" },
       { pr: 18981, status: "open", author: "iceberg-kitten", ko: "delete 파일 제거 시 append 로 분류하지 않기", en: "Avoid append classification when removing delete files" },
       { pr: 18846, status: "open", author: "jiwen624", ko: "CoW 와 eq delete 경합 시 삭제 행 부활", en: "Deleted rows resurrected when CoW races with equality deletes" },
-      { pr: 18673, status: "open", author: "rajendrag", ko: "메타데이터 삭제에서 null 파티션 보존", en: "Preserve null partitions in metadata deletes" },
+      { pr: 18673, status: "closed", author: "rajendrag", ko: "메타데이터 삭제에서 null 파티션 보존", en: "Preserve null partitions in metadata deletes" },
       { pr: 18631, status: "merged", author: "mikepapadim", ko: "delete 파일 복사 시 equality field ID 보존", en: "Keep equality field IDs when copying delete files" },
       { pr: 18622, status: "open", author: "Neuw84", ko: "UUID bounds unsigned 정렬", en: "Unsigned ordering for UUID bounds" },
       { pr: 18617, status: "open", author: "autoCAT6", ko: "메타데이터 삭제의 NULL 의미 보존", en: "Preserve NULL semantics in metadata deletes" },
