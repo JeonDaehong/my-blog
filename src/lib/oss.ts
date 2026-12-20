@@ -12,7 +12,6 @@ export type ProjectKey =
   | "iceberg"
   | "gravitino"
   | "xtable"
-  | "polaris"
   | "spring-kafka";
 
 export const PROJECTS: Record<ProjectKey, { name: string; repo: string; color: string; text: string; ink: string }> = {
@@ -22,7 +21,6 @@ export const PROJECTS: Record<ProjectKey, { name: string; repo: string; color: s
   iceberg: { name: "Iceberg", repo: "apache/iceberg", color: "#00BFFF", text: "#ffffff", ink: "#0a93c4" },
   gravitino: { name: "Gravitino", repo: "apache/gravitino", color: "#FF4500", text: "#ffffff", ink: "#e5470f" },
   xtable: { name: "XTable", repo: "apache/incubator-xtable", color: "#7B61FF", text: "#ffffff", ink: "#6a4fe0" },
-  polaris: { name: "Polaris", repo: "apache/polaris", color: "#2E86DE", text: "#ffffff", ink: "#2471c0" },
   "spring-kafka": { name: "Spring Kafka", repo: "spring-projects/spring-kafka", color: "#6DB33F", text: "#ffffff", ink: "#4f9a2a" },
 };
 
@@ -327,7 +325,6 @@ export const ISSUES: Issue[] = [
   { project: "paimon-rust", num: 1163, status: "closed", date: "26.10", ko: "단일 run PK 구간은 sort merge 생략", en: "Skip the sort merge for single-run primary-key sections" },
   { project: "paimon-rust", num: 1161, status: "closed", date: "26.10", ko: "sort merge 의 키당 할당 줄이기", en: "Avoid per-key allocations in sort merge" },
   { project: "paimon-rust", num: 1159, status: "open", date: "26.10", ko: "FLOAT/DOUBLE 통계 pruning 이 >, >= 에서 NaN 행을 버림", en: "Stats pruning drops NaN rows for >, >=" },
-  { project: "polaris", num: 5807, status: "open", date: "26.10", ko: "멀티 테이블 커밋이 변경 없는 테이블의 요구 조건을 격리하지 못함", en: "Multi-table commit does not isolate requirements on unchanged tables" },
   { project: "iceberg", num: 18552, status: "open", date: "26.10", ko: "REST commitTransaction 이 변경 없는 테이블의 요구 조건을 커밋 시점에 검사하지 않음", en: "REST commitTransaction doesn't check requirements on unchanged tables" },
   { project: "paimon-rust", num: 1146, status: "closed", date: "26.10", ko: "Roaring run 으로 DV 행 범위 만들기", en: "Build deletion-vector row ranges from roaring runs" },
   { project: "paimon-rust", num: 1143, status: "closed", date: "26.10", ko: "부정 조건이 NULL 행과 매칭되어 delete_by_predicate 가 지움", en: "Negated predicates match NULL rows and delete them" },
