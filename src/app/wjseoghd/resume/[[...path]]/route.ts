@@ -40,10 +40,16 @@ const PRIVATE_HEADERS = {
 
 function resolveFile(segments: string[]): string | null {
   if (segments.length > 1) return null;
-  const name = segments[0] ?? "";
+  let name = segments[0] ?? "";
+  try {
+    name = decodeURIComponent(name);
+  } catch {
+    return null;
+  }
   if (name in PAGES) return PAGES[name];
   // 폴더 밖으로 나가는 경로(../)나 하위 폴더는 받지 않는다. 파일 이름 한 칸만 허용.
-  if (!/^[\w-]+\.(pdf|png)$/.test(name)) return null;
+  // PDF 이름이 "전대홍 이력서.pdf"처럼 한글과 공백을 쓰므로 둘 다 허용한다.
+  if (!/^[\w\- 가-힣]+\.(pdf|png)$/.test(name)) return null;
   return name;
 }
 
