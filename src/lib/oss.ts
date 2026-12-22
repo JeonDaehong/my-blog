@@ -43,6 +43,26 @@ export type Contribution = {
 };
 
 export const CONTRIBUTIONS: Contribution[] = [
+  { project: "paimon", pr: 11851, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "incremental diff 에서 겹치는 파일 병합", en: "Merge overlapping files in incremental diff" },
+    ko: "두 태그 사이 incremental 조회가 aggregation · partial-update 테이블에서 틀린 값을 내던 문제를, 바뀌지 않은 파일 중 겹치는 것도 함께 병합하도록 고쳤습니다.",
+    en: "Fixed wrong values from incremental queries between tags on aggregation and partial-update tables by also merging unchanged files that overlap." },
+  { project: "paimon", pr: 12116, date: "26.12", tags: ["Bug Fix"],
+    title: { ko: "PyPaimon aggregation 에서 UPDATE_BEFORE · DELETE 철회", en: "Retract UPDATE_BEFORE and DELETE rows in PyPaimon aggregation" },
+    ko: "PyPaimon 의 aggregation 머지 엔진이 UPDATE_BEFORE · DELETE 행을 만나면 NotImplementedError 를 내 철회가 있는 테이블을 읽지 못하던 문제를 고쳤습니다. Java 처럼 FieldAggregator.retract 로 철회하고 ignore-retract 도 지원합니다.",
+    en: "Made PyPaimon's aggregation merge engine retract UPDATE_BEFORE and DELETE rows through FieldAggregator.retract, as Java does, instead of raising NotImplementedError, and supported ignore-retract." },
+  { project: "paimon-rust", pr: 1768, impact: { ko: "listagg 약 180배", en: "listagg ~180×" }, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "listagg 입력을 누산기에 바로 덧붙이기", en: "Append listagg inputs in place" },
+    ko: "listagg 가 입력마다 누산기 문자열을 통째로 복사하고, distinct 면 매번 다시 쪼개던 탓에 입력 수에 제곱으로 느려지던 것을 고쳤습니다. 키당 입력 1,000개에서 distinct 는 약 4초에서 22ms, 일반 listagg 는 527ms 에서 4ms 로 줄었습니다.",
+    en: "Appended listagg inputs to the accumulator in place instead of copying it, and kept distinct tokens between inputs. With 1,000 inputs per key, distinct went from ~4 s to 22 ms and plain listagg from 527 ms to 4 ms." },
+  { project: "paimon-rust", pr: 1769, impact: { ko: "merge_map 약 270배", en: "merge_map ~270×" }, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "merge_map 키를 해시로 찾기", en: "Look up merge_map keys by hash" },
+    ko: "merge_map 이 들어온 키마다 누적된 엔트리 전부와 비교하던 것을, 인코딩한 키의 해시 인덱스로 찾도록 바꿨습니다. 키당 입력 100개 · 입력마다 새 키 10개일 때 약 9.4초에서 34ms 로 빨라졌습니다.",
+    en: "Looked up merge_map keys through a hash index of encoded keys instead of comparing each one with every accumulated entry. With 100 inputs per key adding 10 new keys each, merging went from ~9.4 s to 34 ms." },
+  { project: "iceberg-rust", pr: 3919, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "원본 컬럼이 지워진 void 파티션 필드 바인딩", en: "Bind void partition fields of dropped columns" },
+    ko: "void 파티션 필드의 원본 컬럼을 지운 테이블에 커밋이 실패하던 문제를, Java 처럼 void 필드의 호환성 검사를 건너뛰어 고쳤습니다.",
+    en: "Skipped the compatibility check for void partition fields, as Java does, so commits no longer fail after their source column is dropped." },
   { project: "xtable", pr: 1069, date: "26.12", tags: ["Bug Fix"],
     title: { ko: "min/max 통계 없는 Paimon 컬럼의 NPE 수정", en: "NPE on Paimon columns without min/max" },
     ko: "값이 전부 NULL 인 컬럼이 있으면 Iceberg · Delta · Hudi 타깃 동기화가 NullPointerException 으로 실패하던 문제를 고쳤습니다.",
@@ -243,18 +263,6 @@ export const OPEN_PRS: Contribution[] = [
     title: { ko: "DV 있는 Paimon append 테이블 동기화 실패 처리", en: "Fail the sync on Paimon deletion vectors" },
     ko: "Paimon append 테이블의 deletion vector 를 무시해 삭제된 행이 Iceberg · Delta 에 남던 것을, 조용히 성공하지 않고 동기화를 실패시키도록 바꿉니다.",
     en: "Fails the sync when a Paimon append table has deletion vectors, instead of reporting success while deleted rows stay in the targets." },
-  { project: "iceberg-rust", pr: 3919, approved: true, date: "26.12", tags: ["Bug Fix", "Core"],
-    title: { ko: "원본 컬럼이 지워진 void 파티션 필드 바인딩", en: "Bind void partition fields of dropped columns" },
-    ko: "void 파티션 필드의 원본 컬럼을 지운 테이블에 커밋이 실패하던 문제를, Java 처럼 void 필드의 호환성 검사를 건너뛰어 고칩니다.",
-    en: "Skips the compatibility check for void partition fields, as Java does, so commits no longer fail after their source column is dropped." },
-  { project: "paimon", pr: 11851, date: "26.12", tags: ["Bug Fix", "Core"],
-    title: { ko: "incremental diff 에서 겹치는 파일 병합", en: "Merge overlapping files in incremental diff" },
-    ko: "두 태그 사이 incremental 조회가 aggregation · partial-update 테이블에서 틀린 값을 내던 문제를 고칩니다.",
-    en: "Fixes wrong values from incremental queries between tags on aggregation and partial-update tables." },
-  { project: "paimon", pr: 11850, date: "26.12", tags: ["Bug Fix", "Core"],
-    title: { ko: "단일 레코드의 null sequence group 건너뛰기", en: "Skip a null sequence group for a lone record" },
-    ko: "partial-update 에서 키의 레코드가 하나뿐일 때 null sequence 필드가 sequence group 을 덮어쓰던 문제를 고칩니다.",
-    en: "Stops a record with a null sequence field from updating its sequence group when it is the only record of its key." },
   { project: "iceberg-rust", pr: 3916, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "chrono 범위 밖 날짜 · 타임스탬프 포맷", en: "Dates and timestamps outside chrono's range" },
     ko: "chrono 가 표현하지 못하는 날짜 · 타임스탬프에서 panic 하던 포맷과 파싱을, 400년 주기를 이용해 모든 값에서 동작하게 고칩니다.",
@@ -354,6 +362,14 @@ export type Thread = {
 
 /** dev@ 메일링리스트에 직접 열거나 참여한 스레드 */
 export const THREADS: Thread[] = [
+  { project: "paimon", list: "dev@paimon.apache.org", id: "lfdltm406ox241pt77ldcdlcdm3w4g4h", date: "26.12", kind: "vote",
+    title: { ko: "Paimon Vector Index 0.7.0 릴리스 투표 (RC1)", en: "Release vote: Paimon Vector Index 0.7.0 (RC1)" } },
+  { project: "paimon", list: "dev@paimon.apache.org", id: "fw8l08w0vdskclchx3s3vp9n629m5p99", date: "26.12", kind: "vote",
+    title: { ko: "Paimon Full Text 0.3.0 릴리스 투표 (RC1)", en: "Release vote: Paimon Full Text 0.3.0 (RC1)" } },
+  { project: "paimon-rust", list: "dev@paimon.apache.org", id: "6lkg4mt0cojq03h21t9nh4qtxf9f2ghv", date: "26.12", kind: "vote",
+    title: { ko: "Paimon Rust 0.6.0 릴리스 투표 (RC1)", en: "Release vote: Paimon Rust 0.6.0 (RC1)" } },
+  { project: "iceberg", list: "dev@iceberg.apache.org", id: "7gg896llhcvsgyzjc7wf3jjn63qd8dwm", date: "26.12", kind: "discuss", started: true,
+    title: { ko: "날짜 · 타임스탬프 JSON 단일 값 직렬화의 연도 형식", en: "Year format in JSON single-value serialization for dates and timestamps" } },
   { project: "iceberg", list: "dev@iceberg.apache.org", id: "h98g6sxm6mj2vcqmj3rf6vxsrx01gnb8", date: "26.12", kind: "discuss", started: true,
     title: { ko: "스펙의 uuid 값 정렬 순서", en: "Sort order for uuid values in the spec" } },
   { project: "xtable", list: "dev@xtable.apache.org", id: "xnt1njc2qd0q0cyfftrkb6879sfjt5ms", date: "26.12", kind: "discuss", started: true,
@@ -401,7 +417,7 @@ export type Review = {
 };
 
 /** 리뷰 상태를 확인한 날짜 */
-export const REVIEWS_AS_OF = "2026-12-19";
+export const REVIEWS_AS_OF = "2026-12-22";
 
 export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] = [
   {
@@ -413,6 +429,9 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 3622, status: "merged", author: "linzch3", ko: "unsigned 정렬 타입의 deprecated min/max 통계 무시", en: "Ignore deprecated min/max stats for unsigned-sorted types" },
       { pr: 3522, status: "merged", author: "ump45nose", ko: "date 컬럼 bounds 를 timestamp 로 승격", en: "Promote date column bounds to timestamp" },
       { pr: 3331, status: "merged", author: "fallintoplace", ko: "유한하지 않은 decimal 값 거부", en: "Reject non-finite decimal values" },
+      { pr: 3999, status: "open", author: "alexanderbianchi", ko: "물리 페이지 오프셋으로 Parquet row group 을 split 에 배정", en: "Assign Parquet row groups to splits by physical page offsets" },
+      { pr: 3997, status: "open", author: "jugalpanchal", ko: "위치 기반 프로젝션에서 안 쓰는 Parquet leaf 제외 (perf)", en: "Prune unused Parquet leaves in positional projection (perf)" },
+      { pr: 3959, status: "open", author: "DE-Dobby", ko: "cow_rewrite 에 기록된 delete 파일 크기를 무시하는 옵션", en: "Option to ignore recorded delete-file sizes in cow_rewrite" },
       { pr: 3907, status: "open", author: "Anoshor", ko: "파티션 요약이 모자란 매니페스트에서 panic 대신 오류", en: "Error instead of panic on manifests with too few partition summaries" },
       { pr: 3882, status: "open", author: "brunoalano", ko: "스캔이 drop 되면 delete 파일 로딩 중단", en: "Abort delete file loads when the scan is dropped" },
       { pr: 3872, status: "open", author: "gengliangwang", ko: "스펙 필드 이름으로 쓴 V1 매니페스트 리스트 파일 수 읽기", en: "Read V1 manifest list file counts written with spec field names" },
@@ -459,10 +478,10 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 3485, status: "open", author: "ump45nose", ko: "date→timestamp 승격 컬럼 프로젝션", en: "Project date→timestamp promoted columns" },
       { pr: 3479, status: "closed", author: "lyne7-sc", ko: "이름이 바뀐 컬럼의 필드 정체성 유지", en: "Keep field identity for renamed columns" },
       { pr: 3441, status: "closed", author: "dhruvarya-db", ko: "파티션 스펙 변경 액션", en: "Update partition spec action" },
-      { pr: 3357, status: "closed", author: "cappyzawa", ko: "안 쓰는 page index 미리 읽기 생략", en: "Skip prefetching unused page indexes" },
+      { pr: 3357, status: "open", author: "cappyzawa", ko: "안 쓰는 page index 미리 읽기 생략", en: "Skip prefetching unused page indexes" },
       { pr: 3306, status: "closed", author: "LuciferYang", ko: "중첩 required 필드 IS NULL 바인딩", en: "Bind IS NULL on nested required fields" },
       { pr: 3302, status: "merged", author: "mbutrovich", ko: "파일에 없는 컬럼 필터를 파티션 값·initial-default 로 평가", en: "Evaluate filters on missing columns with partition values and initial-default" },
-      { pr: 2961, status: "open", author: "brgr-s", ko: "eq delete 를 해시 키셋으로 RowFilter 안에서 적용", en: "Apply equality deletes inside RowFilter with a hashed key set" },
+      { pr: 2961, status: "merged", author: "brgr-s", ko: "eq delete 를 해시 키셋으로 RowFilter 안에서 적용", en: "Apply equality deletes inside RowFilter with a hashed key set" },
       { pr: 2921, status: "open", author: "1fanwang", ko: "puffin LZ4 footer 압축", en: "LZ4 footer compression for Puffin" },
       { pr: 2906, status: "open", author: "LuciferYang", ko: "중첩 leaf 컬럼 조건", en: "Predicates on nested leaf columns" },
       { pr: 3087, status: "closed", author: "JanKaul", ko: "delete 적용 e2e 테스트", en: "End-to-end tests for applying deletes" },
@@ -476,6 +495,7 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
     project: "paimon-rust",
     label: "Paimon-Rust",
     items: [
+      { pr: 1497, status: "merged", author: "XiaoHongbo-Hope", ko: "BTree Bloom 필터와 null 비트맵을 스캔 간 공유", en: "Share BTree Bloom filters and null bitmaps across scans" },
       { pr: 1625, status: "merged", author: "QuakeWang", ko: "컴팩션 계획 중 선택한 스냅샷 유지", en: "Preserve the selected snapshot during compaction planning" },
       { pr: 1601, status: "merged", author: "taoran92", ko: "컬럼 이름 변경 후에도 sequence.field 바인딩 유지", en: "Keep sequence.field bindings across column renames" },
       { pr: 1587, status: "merged", author: "QuakeWang", ko: "불확실한 커밋 뒤 DML 재실행 막기", en: "Avoid replaying DML after an uncertain commit" },
@@ -498,8 +518,10 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
     project: "paimon",
     label: "Paimon (Java)",
     items: [
+      { pr: 12066, status: "merged", author: "taoran92", ko: "PyPaimon PK 벡터 검색 사전 필터의 중복 deletion vector 읽기 제거", en: "Avoid redundant deletion vector reads when pre-filtering PyPaimon primary-key vector searches" },
       { pr: 11800, status: "merged", author: "houlinchn", ko: "$files 에서 time travel 스냅샷의 파티션 나열", en: "List partitions of the time-travel snapshot in $files" },
       { pr: 11798, status: "merged", author: "QuakeWang", ko: "PK sorted-index 스캔에 계획된 스냅샷 사용", en: "Use the planned snapshot for primary-key sorted-index scans" },
+      { pr: 12093, status: "open", author: "skyyyy955", ko: "컬럼 이름 변경 시 array 집계 옵션 유지", en: "Preserve array aggregation options on column rename" },
       { pr: 11274, status: "open", author: "houlinchn", ko: "병합이 철회로 시작할 때 partial-update sum 수정", en: "Fix partial-update sums when a merge starts with a retraction" },
     ],
   },
@@ -520,6 +542,8 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
     project: "iceberg",
     label: "Iceberg (Java)",
     items: [
+      { pr: 19596, status: "open", author: "ksaiharshavinay", ko: "데이터 매니페스트 추가 뒤 파일 크기 요약 믿지 않기", en: "Don't trust the file-size summary after appending a data manifest" },
+      { pr: 19522, status: "open", author: "ajanko-shopify", ko: "Flink : 중단된 체크포인트 뒤 IcebergSink upsert 중복 행", en: "Flink: duplicate rows in IcebergSink upsert after an aborted checkpoint" },
       { pr: 19473, status: "open", author: "jin-won-park", ko: "startsWith residual 의 null 파티션 값 처리", en: "Handle null partition values in startsWith residuals" },
       { pr: 19436, status: "open", author: "Shahzeb-DataEngineer", ko: "lt · ltEq 가 NULL 과 매칭되던 문제", en: "lt/ltEq matching NULL values in evaluators" },
       { pr: 19427, status: "closed", author: "HyukjinKwon", ko: "position delete 재작성 그룹에서 파티션 스펙 섞지 않기", en: "Don't mix partition specs in position delete rewrite groups" },
