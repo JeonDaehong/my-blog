@@ -243,6 +243,34 @@ export const CONTRIBUTIONS: Contribution[] = [
 
 /** 아직 열려 있는 내 PR. 머지되면 CONTRIBUTIONS 로 옮긴다 */
 export const OPEN_PRS: Contribution[] = [
+  { project: "paimon-rust", pr: 1801, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "삭제 뒤 aggregation 을 새로 시작", en: "Restart aggregation after a removing delete" },
+    ko: "aggregation.remove-record-on-delete 에서 DELETE 뒤에 온 행이 삭제된 값 위에 집계되어, 지웠다 다시 넣은 키가 이전 합계를 유지하던 문제를 Java 수정과 같은 방식으로 고칩니다.",
+    en: "Restarts the aggregation on the first row after a removing delete, following the Java fix, so a key deleted and inserted again no longer keeps its old sum." },
+  { project: "paimon-rust", pr: 1798, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "옮겨진 Data Evolution DV 에서 파일의 행만 읽기", en: "Read only a file's rows of a shifted Data Evolution DV" },
+    ko: "Data Evolution 파일마다 기준 파일의 deletion vector 를 처음부터 끝까지 훑던 것을, 그 파일 범위의 삭제 위치만 읽도록 바꿉니다. 1,000만 행 · 삭제 100만 · 파일 100개에서 약 740ms 가 16~19ms 로 줄었습니다.",
+    en: "Reads only the deleted positions inside each Data Evolution file instead of walking the anchor's whole deletion vector per file. With 10M rows, 1M deletes and 100 files it went from ~740 ms to 16–19 ms." },
+  { project: "paimon", pr: 12190, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "DV 로 전부 지워진 파일은 병합 읽기 · 컴팩션에서 건너뛰기", en: "Skip fully deleted files in merge reads and compaction" },
+    ko: "deletion vector 가 모든 행을 지운 파일을 병합 읽기 · DV 컴팩션 · lookup 파일 생성 경로에서도 열지 않도록, deletion vector 를 먼저 읽어 빈 reader 를 돌려줍니다.",
+    en: "Reads the deletion vector first on the merge read path, used by merge reads, deletion-vector compaction and lookup files, and skips a data file whose rows are all deleted." },
+  { project: "paimon", pr: 12189, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "DV 로 전부 지워진 데이터 파일 읽기 생략", en: "Skip data files fully deleted by deletion vectors" },
+    ko: "deletion vector 가 모든 행을 지운 데이터 파일도 끝까지 읽은 뒤 행을 버리던 것을, 파일을 열지 않도록 바꿉니다. 키 절반을 갱신한 200만 키 PK 테이블의 전체 읽기가 약 1,240ms 에서 820ms 로 줄었습니다.",
+    en: "Returns an empty reader for a data file whose rows are all deleted by its deletion vector instead of reading it in full. A full read of a 2M-key table with half its keys updated went from ~1,240 ms to ~820 ms." },
+  { project: "iceberg-rust", pr: 4033, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "time · date 파티션 값을 Java 처럼 포맷", en: "Format time and date partitions like Java" },
+    ko: "identity 파티션 경로의 time · date 값이 iceberg-java 와 다르게 찍혀 다른 디렉터리에 쓰이던 문제를, time 은 Java 의 LocalTime 처럼, date 는 day 변환과 같은 형식으로 맞춰 고칩니다.",
+    en: "Formats time and date values in identity partition paths the way iceberg-java does, so whole-minute times and years outside 0000-9999 no longer go to a different directory." },
+  { project: "iceberg-rust", pr: 4031, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "파티션 키 · 요약을 만들 때 파티션 튜플 검사", en: "Check the partition tuple of partition keys and summaries" },
+    ko: "스펙과 맞지 않는 파티션 튜플로 PartitionKey 나 스냅샷 요약을 만들면 index out of bounds 로 panic 하던 것을, 만들 때 검사해 DataInvalid 오류를 내도록 고칩니다.",
+    en: "Checks the partition tuple against the spec when a PartitionKey or snapshot summary is built, returning DataInvalid instead of panicking with index out of bounds." },
+  { project: "iceberg", pr: 19669, date: "26.12", tags: ["Docs"],
+    title: { ko: "스펙 : 0000~9999 밖 연도에 부호 필수", en: "Spec: require a sign for years outside 0000-9999" },
+    ko: "날짜 · 타임스탬프 JSON 단일 값 직렬화에서 0000~9999 밖 연도는 +294247 · -0001 처럼 부호를 붙이도록 스펙에 적습니다. Java 가 이미 그렇게 쓰고 읽으며, dev@ 논의를 거쳐 낸 PR 입니다.",
+    en: "Writes down in the spec that years outside 0000-9999 in JSON single-value serialization carry a sign, as Java already writes and reads them, following the dev@ discussion." },
   { project: "xtable", pr: 1081, date: "26.12", tags: ["Docs"],
     title: { ko: "Spark 3.5 에서 Delta Kernel 자동 선택 범위 문서화", en: "Document when Delta Kernel is picked on Spark 3.5" },
     ko: "Spark 3.5 에서 Delta Kernel 을 알아서 고르는 건 XTableSparkSync 뿐이라, 잡 안에서 호출할 때는 useDeltaKernel(true) 가 필요하다는 점을 Spark 런타임 문서에 적습니다.",
@@ -287,14 +315,6 @@ export const OPEN_PRS: Contribution[] = [
     title: { ko: "철회된 partial-update sum 이중 계산 수정", en: "Don't count a retracted partial-update sum twice" },
     ko: "병합이 철회로 시작하면 sum 이 이전 값을 두 번 세던 문제를 Java 수정과 같은 방식으로 고칩니다.",
     en: "Fixes a partial-update sum counting a retracted value twice when a merge starts with a retraction, following the Java fix." },
-  { project: "iceberg-rust", pr: 3352, date: "26.10", tags: ["Bug Fix", "Core"],
-    title: { ko: "timestamp · binary 파티션 값을 Java 처럼 포맷", en: "Format timestamp and binary partitions like Java" },
-    ko: "파티션 경로의 timestamp · binary 값 포맷을 iceberg-java 와 맞춥니다.",
-    en: "Formats timestamp and binary partition values in paths the same way as iceberg-java." },
-  { project: "gravitino", pr: 8398, date: "25.09", tags: ["Bug Fix"],
-    title: { ko: "GravitinoServer.main 의 confPath 안전 처리", en: "Safe confPath handling in GravitinoServer.main" },
-    ko: "GRAVITINO_TEST 가 설정되고 인자가 없을 때 ArrayIndexOutOfBoundsException 이 나던 것을 막습니다.",
-    en: "Guards against an ArrayIndexOutOfBoundsException when GRAVITINO_TEST is set but no argument is given." },
 ];
 
 export type Issue = {
@@ -311,6 +331,7 @@ export type Issue = {
 
 /** 직접 연 이슈. 질문 · 문의성 이슈는 뺐다 */
 export const ISSUES: Issue[] = [
+  { project: "iceberg-rust", num: 4032, status: "open", date: "26.12", ko: "identity 파티션 경로의 time · date 값이 iceberg-java 와 다름", en: "Identity partition paths for time and date differ from iceberg-java" },
   { project: "xtable", num: 1077, status: "open", date: "26.12", ko: "기존 Delta 타깃에 time zone 없는 timestamp 컬럼이 추가되면 동기화 실패", en: "Delta target sync fails when a timestamp without time zone column is added" },
   { project: "xtable", num: 1076, status: "open", date: "26.12", ko: "Paimon TIMESTAMP 를 time zone 있는 timestamp 로 변환해 타깃 필터가 행을 놓침", en: "Paimon TIMESTAMP becomes a timestamp with time zone, so target filters miss rows" },
   { project: "xtable", num: 1075, status: "open", date: "26.12", ko: "Delta 타깃이 동기화마다 타깃에 설정한 테이블 속성을 지움", en: "Delta target drops table properties set on the target on every sync" },
@@ -417,7 +438,7 @@ export type Review = {
 };
 
 /** 리뷰 상태를 확인한 날짜 */
-export const REVIEWS_AS_OF = "2026-12-22";
+export const REVIEWS_AS_OF = "2026-12-23";
 
 export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] = [
   {
@@ -429,6 +450,7 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 3622, status: "merged", author: "linzch3", ko: "unsigned 정렬 타입의 deprecated min/max 통계 무시", en: "Ignore deprecated min/max stats for unsigned-sorted types" },
       { pr: 3522, status: "merged", author: "ump45nose", ko: "date 컬럼 bounds 를 timestamp 로 승격", en: "Promote date column bounds to timestamp" },
       { pr: 3331, status: "merged", author: "fallintoplace", ko: "유한하지 않은 decimal 값 거부", en: "Reject non-finite decimal values" },
+      { pr: 3868, status: "open", author: "zkidp", ko: "ArrowReaderOptions 에 row_filter_enabled 추가", en: "Add row_filter_enabled to ArrowReaderOptions" },
       { pr: 3999, status: "open", author: "alexanderbianchi", ko: "물리 페이지 오프셋으로 Parquet row group 을 split 에 배정", en: "Assign Parquet row groups to splits by physical page offsets" },
       { pr: 3997, status: "open", author: "jugalpanchal", ko: "위치 기반 프로젝션에서 안 쓰는 Parquet leaf 제외 (perf)", en: "Prune unused Parquet leaves in positional projection (perf)" },
       { pr: 3959, status: "open", author: "DE-Dobby", ko: "cow_rewrite 에 기록된 delete 파일 크기를 무시하는 옵션", en: "Option to ignore recorded delete-file sizes in cow_rewrite" },
@@ -499,6 +521,7 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 1625, status: "merged", author: "QuakeWang", ko: "컴팩션 계획 중 선택한 스냅샷 유지", en: "Preserve the selected snapshot during compaction planning" },
       { pr: 1601, status: "merged", author: "taoran92", ko: "컬럼 이름 변경 후에도 sequence.field 바인딩 유지", en: "Keep sequence.field bindings across column renames" },
       { pr: 1587, status: "merged", author: "QuakeWang", ko: "불확실한 커밋 뒤 DML 재실행 막기", en: "Avoid replaying DML after an uncertain commit" },
+      { pr: 1776, status: "open", author: "ZENOTME", ko: "PK 파일을 읽을 때 스냅샷 순서 지키기", en: "Honor snapshot ordering when reading primary-key files" },
       { pr: 1454, status: "open", author: "QuakeWang", ko: "같은 버킷의 오래된 PK DV 컴팩션 거부", en: "Reject stale same-bucket PK DV compaction" },
       { pr: 1329, status: "merged", author: "suxiaogang223", ko: "딕셔너리 인코딩 예산 소진 전 flush", en: "Flush before the dictionary encoding budget runs out" },
       { pr: 1319, status: "merged", author: "PDGGK", ko: "UPDATE 로 버킷 키가 바뀌면 행 이동", en: "Move rows when UPDATE changes the bucket key" },
@@ -521,6 +544,7 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 12066, status: "merged", author: "taoran92", ko: "PyPaimon PK 벡터 검색 사전 필터의 중복 deletion vector 읽기 제거", en: "Avoid redundant deletion vector reads when pre-filtering PyPaimon primary-key vector searches" },
       { pr: 11800, status: "merged", author: "houlinchn", ko: "$files 에서 time travel 스냅샷의 파티션 나열", en: "List partitions of the time-travel snapshot in $files" },
       { pr: 11798, status: "merged", author: "QuakeWang", ko: "PK sorted-index 스캔에 계획된 스냅샷 사용", en: "Use the planned snapshot for primary-key sorted-index scans" },
+      { pr: 12192, status: "open", author: "zhoulii", ko: "Spark : Data Evolution MERGE 에서 파티션 값 변경 거부", en: "Spark: reject partition value changes in Data Evolution MERGE" },
       { pr: 12093, status: "open", author: "skyyyy955", ko: "컬럼 이름 변경 시 array 집계 옵션 유지", en: "Preserve array aggregation options on column rename" },
       { pr: 11274, status: "open", author: "houlinchn", ko: "병합이 철회로 시작할 때 partial-update sum 수정", en: "Fix partial-update sums when a merge starts with a retraction" },
     ],
@@ -542,6 +566,8 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
     project: "iceberg",
     label: "Iceberg (Java)",
     items: [
+      { pr: 19640, status: "open", author: "planby-hyeonjunpark", ko: "position delete 재작성 그룹에서 파티션 스펙 나누기", en: "Keep partition specs separate in position delete rewrite groups" },
+      { pr: 19634, status: "open", author: "ShivanshhhG", ko: "Spark : 재작성 중 적용되지 않는 position delete 걸러내기", en: "Spark: filter inapplicable position deletes during rewrite" },
       { pr: 19596, status: "open", author: "ksaiharshavinay", ko: "데이터 매니페스트 추가 뒤 파일 크기 요약 믿지 않기", en: "Don't trust the file-size summary after appending a data manifest" },
       { pr: 19522, status: "open", author: "ajanko-shopify", ko: "Flink : 중단된 체크포인트 뒤 IcebergSink upsert 중복 행", en: "Flink: duplicate rows in IcebergSink upsert after an aborted checkpoint" },
       { pr: 19473, status: "open", author: "jin-won-park", ko: "startsWith residual 의 null 파티션 값 처리", en: "Handle null partition values in startsWith residuals" },
