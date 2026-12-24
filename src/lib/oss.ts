@@ -43,6 +43,14 @@ export type Contribution = {
 };
 
 export const CONTRIBUTIONS: Contribution[] = [
+  { project: "paimon-rust", pr: 1801, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "삭제 뒤 aggregation 을 새로 시작", en: "Restart aggregation after a removing delete" },
+    ko: "aggregation.remove-record-on-delete 에서 DELETE 뒤에 온 행이 삭제된 값 위에 집계되어, 지웠다 다시 넣은 키가 이전 합계를 유지하던 문제를 Java 수정과 같은 방식으로 고쳤습니다.",
+    en: "Restarted the aggregation on the first row after a removing delete, following the Java fix, so a key deleted and inserted again no longer keeps its old sum." },
+  { project: "paimon-rust", pr: 1798, impact: { ko: "DV 읽기 약 40배", en: "DV read ~40×" }, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "옮겨진 Data Evolution DV 에서 파일의 행만 읽기", en: "Read only a file's rows of a shifted Data Evolution DV" },
+    ko: "Data Evolution 파일마다 기준 파일의 deletion vector 를 처음부터 끝까지 훑던 것을, 그 파일 범위의 삭제 위치만 읽도록 바꿨습니다. 1,000만 행 · 삭제 100만 · 파일 100개에서 약 740ms 가 16~19ms 로 줄었습니다.",
+    en: "Read only the deleted positions inside each Data Evolution file instead of walking the anchor's whole deletion vector per file. With 10M rows, 1M deletes and 100 files it went from ~740 ms to 16–19 ms." },
   { project: "paimon", pr: 11851, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "incremental diff 에서 겹치는 파일 병합", en: "Merge overlapping files in incremental diff" },
     ko: "두 태그 사이 incremental 조회가 aggregation · partial-update 테이블에서 틀린 값을 내던 문제를, 바뀌지 않은 파일 중 겹치는 것도 함께 병합하도록 고쳤습니다.",
@@ -243,14 +251,6 @@ export const CONTRIBUTIONS: Contribution[] = [
 
 /** 아직 열려 있는 내 PR. 머지되면 CONTRIBUTIONS 로 옮긴다 */
 export const OPEN_PRS: Contribution[] = [
-  { project: "paimon-rust", pr: 1801, date: "26.12", tags: ["Bug Fix", "Core"],
-    title: { ko: "삭제 뒤 aggregation 을 새로 시작", en: "Restart aggregation after a removing delete" },
-    ko: "aggregation.remove-record-on-delete 에서 DELETE 뒤에 온 행이 삭제된 값 위에 집계되어, 지웠다 다시 넣은 키가 이전 합계를 유지하던 문제를 Java 수정과 같은 방식으로 고칩니다.",
-    en: "Restarts the aggregation on the first row after a removing delete, following the Java fix, so a key deleted and inserted again no longer keeps its old sum." },
-  { project: "paimon-rust", pr: 1798, date: "26.12", tags: ["Performance", "Core"],
-    title: { ko: "옮겨진 Data Evolution DV 에서 파일의 행만 읽기", en: "Read only a file's rows of a shifted Data Evolution DV" },
-    ko: "Data Evolution 파일마다 기준 파일의 deletion vector 를 처음부터 끝까지 훑던 것을, 그 파일 범위의 삭제 위치만 읽도록 바꿉니다. 1,000만 행 · 삭제 100만 · 파일 100개에서 약 740ms 가 16~19ms 로 줄었습니다.",
-    en: "Reads only the deleted positions inside each Data Evolution file instead of walking the anchor's whole deletion vector per file. With 10M rows, 1M deletes and 100 files it went from ~740 ms to 16–19 ms." },
   { project: "paimon", pr: 12190, date: "26.12", tags: ["Performance", "Core"],
     title: { ko: "DV 로 전부 지워진 파일은 병합 읽기 · 컴팩션에서 건너뛰기", en: "Skip fully deleted files in merge reads and compaction" },
     ko: "deletion vector 가 모든 행을 지운 파일을 병합 읽기 · DV 컴팩션 · lookup 파일 생성 경로에서도 열지 않도록, deletion vector 를 먼저 읽어 빈 reader 를 돌려줍니다.",
