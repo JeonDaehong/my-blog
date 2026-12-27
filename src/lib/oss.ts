@@ -43,6 +43,14 @@ export type Contribution = {
 };
 
 export const CONTRIBUTIONS: Contribution[] = [
+  { project: "paimon-rust", pr: 1840, impact: { ko: "theta_sketch 약 186배", en: "theta_sketch ~186×" }, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "theta_sketch 합집합을 디코딩된 채로 유지", en: "Keep the theta_sketch union decoded" },
+    ko: "theta_sketch 집계가 입력마다 누적 스케치를 풀고 다시 직렬화하던 것을, 푼 상태로 유지하도록 바꿨습니다. 키마다 항목 1개짜리 스케치 1,000개를 합칠 때 집계 함수만 재면 약 10.4초가 56ms 로 줄었습니다.",
+    en: "Kept the theta_sketch union decoded between rows instead of parsing and serializing it for every input. Merging 1,000 one-entry sketches per key went from ~10.4 s to 56 ms in the aggregator alone." },
+  { project: "paimon-rust", pr: 1841, impact: { ko: "DV 읽기 요청 50→1", en: "DV read requests 50→1" }, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "split 의 DV 를 인덱스 파일마다 한 번에 읽기", en: "Read a split's DVs with one read per index file" },
+    ko: "split 의 데이터 파일마다 deletion vector 를 따로 읽던 것을, 같은 인덱스 파일에 있으면 한 번에 묶어 읽도록 바꿨습니다. DV 50개 · 왕복 지연 20ms 를 흉내 낸 환경에서 요청이 50번에서 1번으로, 약 1.2초가 41ms 로 줄었습니다.",
+    en: "Read the deletion vectors of a split with one range read per index file instead of one per data file. With 50 vectors at a simulated 20 ms round trip, 50 requests became 1 and ~1.2 s became 41 ms." },
   { project: "paimon-rust", pr: 1801, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "삭제 뒤 aggregation 을 새로 시작", en: "Restart aggregation after a removing delete" },
     ko: "aggregation.remove-record-on-delete 에서 DELETE 뒤에 온 행이 삭제된 값 위에 집계되어, 지웠다 다시 넣은 키가 이전 합계를 유지하던 문제를 Java 수정과 같은 방식으로 고쳤습니다.",
@@ -259,11 +267,11 @@ export const OPEN_PRS: Contribution[] = [
     title: { ko: "DV 로 전부 지워진 데이터 파일 읽기 생략", en: "Skip data files fully deleted by deletion vectors" },
     ko: "deletion vector 가 모든 행을 지운 데이터 파일도 끝까지 읽은 뒤 행을 버리던 것을, 파일을 열지 않도록 바꿉니다. 키 절반을 갱신한 200만 키 PK 테이블의 전체 읽기가 약 1,240ms 에서 820ms 로 줄었습니다.",
     en: "Returns an empty reader for a data file whose rows are all deleted by its deletion vector instead of reading it in full. A full read of a 2M-key table with half its keys updated went from ~1,240 ms to ~820 ms." },
-  { project: "iceberg-rust", pr: 4033, date: "26.12", tags: ["Bug Fix", "Core"],
+  { project: "iceberg-rust", pr: 4033, approved: true, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "time · date 파티션 값을 Java 처럼 포맷", en: "Format time and date partitions like Java" },
     ko: "identity 파티션 경로의 time · date 값이 iceberg-java 와 다르게 찍혀 다른 디렉터리에 쓰이던 문제를, time 은 Java 의 LocalTime 처럼, date 는 day 변환과 같은 형식으로 맞춰 고칩니다.",
     en: "Formats time and date values in identity partition paths the way iceberg-java does, so whole-minute times and years outside 0000-9999 no longer go to a different directory." },
-  { project: "iceberg-rust", pr: 4031, date: "26.12", tags: ["Bug Fix", "Core"],
+  { project: "iceberg-rust", pr: 4031, approved: true, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "파티션 키 · 요약을 만들 때 파티션 튜플 검사", en: "Check the partition tuple of partition keys and summaries" },
     ko: "스펙과 맞지 않는 파티션 튜플로 PartitionKey 나 스냅샷 요약을 만들면 index out of bounds 로 panic 하던 것을, 만들 때 검사해 DataInvalid 오류를 내도록 고칩니다.",
     en: "Checks the partition tuple against the spec when a PartitionKey or snapshot summary is built, returning DataInvalid instead of panicking with index out of bounds." },
@@ -291,7 +299,7 @@ export const OPEN_PRS: Contribution[] = [
     title: { ko: "DV 있는 Paimon append 테이블 동기화 실패 처리", en: "Fail the sync on Paimon deletion vectors" },
     ko: "Paimon append 테이블의 deletion vector 를 무시해 삭제된 행이 Iceberg · Delta 에 남던 것을, 조용히 성공하지 않고 동기화를 실패시키도록 바꿉니다.",
     en: "Fails the sync when a Paimon append table has deletion vectors, instead of reporting success while deleted rows stay in the targets." },
-  { project: "iceberg-rust", pr: 3916, date: "26.12", tags: ["Bug Fix", "Core"],
+  { project: "iceberg-rust", pr: 3916, approved: true, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "chrono 범위 밖 날짜 · 타임스탬프 포맷", en: "Dates and timestamps outside chrono's range" },
     ko: "chrono 가 표현하지 못하는 날짜 · 타임스탬프에서 panic 하던 포맷과 파싱을, 400년 주기를 이용해 모든 값에서 동작하게 고칩니다.",
     en: "Formats and parses every date and timestamp value, including those outside chrono's range, instead of panicking." },
@@ -438,7 +446,7 @@ export type Review = {
 };
 
 /** 리뷰 상태를 확인한 날짜 */
-export const REVIEWS_AS_OF = "2026-12-23";
+export const REVIEWS_AS_OF = "2026-12-27";
 
 export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] = [
   {
@@ -500,7 +508,7 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 3485, status: "open", author: "ump45nose", ko: "date→timestamp 승격 컬럼 프로젝션", en: "Project date→timestamp promoted columns" },
       { pr: 3479, status: "closed", author: "lyne7-sc", ko: "이름이 바뀐 컬럼의 필드 정체성 유지", en: "Keep field identity for renamed columns" },
       { pr: 3441, status: "closed", author: "dhruvarya-db", ko: "파티션 스펙 변경 액션", en: "Update partition spec action" },
-      { pr: 3357, status: "open", author: "cappyzawa", ko: "안 쓰는 page index 미리 읽기 생략", en: "Skip prefetching unused page indexes" },
+      { pr: 3357, status: "merged", author: "cappyzawa", ko: "안 쓰는 page index 미리 읽기 생략", en: "Skip prefetching unused page indexes" },
       { pr: 3306, status: "closed", author: "LuciferYang", ko: "중첩 required 필드 IS NULL 바인딩", en: "Bind IS NULL on nested required fields" },
       { pr: 3302, status: "merged", author: "mbutrovich", ko: "파일에 없는 컬럼 필터를 파티션 값·initial-default 로 평가", en: "Evaluate filters on missing columns with partition values and initial-default" },
       { pr: 2961, status: "merged", author: "brgr-s", ko: "eq delete 를 해시 키셋으로 RowFilter 안에서 적용", en: "Apply equality deletes inside RowFilter with a hashed key set" },
