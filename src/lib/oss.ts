@@ -43,6 +43,14 @@ export type Contribution = {
 };
 
 export const CONTRIBUTIONS: Contribution[] = [
+  { project: "paimon", pr: 12189, impact: { ko: "전체 읽기 1,240→820ms", en: "Full read 1,240→820 ms" }, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "DV 로 전부 지워진 데이터 파일 읽기 생략", en: "Skip data files fully deleted by deletion vectors" },
+    ko: "deletion vector 가 모든 행을 지운 데이터 파일도 끝까지 읽은 뒤 행을 버리던 것을, 파일을 열지 않도록 바꿨습니다. 키 절반을 갱신한 200만 키 PK 테이블(파일 375개 중 125개가 전부 삭제)의 전체 읽기가 약 1,240ms 에서 820ms 로 줄었습니다.",
+    en: "Returned an empty reader for a data file whose rows are all deleted by its deletion vector instead of reading it in full. A full read of a 2M-key table with half its keys updated (125 of 375 files fully deleted) went from ~1,240 ms to ~820 ms." },
+  { project: "paimon", pr: 12190, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "DV 로 전부 지워진 파일은 병합 읽기 · 컴팩션에서 건너뛰기", en: "Skip fully deleted files in merge reads and compaction" },
+    ko: "deletion vector 가 모든 행을 지운 파일을 병합 읽기 · DV 컴팩션 · lookup 파일 생성 경로에서도 열지 않도록, deletion vector 를 먼저 읽어 빈 reader 를 돌려주게 했습니다. 출력 쓰기가 대부분이라 효과는 작아서, 키 절반을 갱신한 100만 키 테이블의 전체 컴팩션이 6,903~6,918ms 에서 6,646~6,776ms 가 됐습니다.",
+    en: "Read the deletion vector first on the merge read path, used by merge reads, deletion-vector compaction and lookup files, and skipped a data file whose rows are all deleted. Writing the output dominates, so a full compaction of 1M keys with half of them updated only went from 6,903–6,918 ms to 6,646–6,776 ms." },
   { project: "paimon-rust", pr: 1840, impact: { ko: "theta_sketch 약 186배", en: "theta_sketch ~186×" }, date: "26.12", tags: ["Performance", "Core"],
     title: { ko: "theta_sketch 합집합을 디코딩된 채로 유지", en: "Keep the theta_sketch union decoded" },
     ko: "theta_sketch 집계가 입력마다 누적 스케치를 풀고 다시 직렬화하던 것을, 푼 상태로 유지하도록 바꿨습니다. 키마다 항목 1개짜리 스케치 1,000개를 합칠 때 집계 함수만 재면 약 10.4초가 56ms 로 줄었습니다.",
@@ -259,14 +267,6 @@ export const CONTRIBUTIONS: Contribution[] = [
 
 /** 아직 열려 있는 내 PR. 머지되면 CONTRIBUTIONS 로 옮긴다 */
 export const OPEN_PRS: Contribution[] = [
-  { project: "paimon", pr: 12190, date: "26.12", tags: ["Performance", "Core"],
-    title: { ko: "DV 로 전부 지워진 파일은 병합 읽기 · 컴팩션에서 건너뛰기", en: "Skip fully deleted files in merge reads and compaction" },
-    ko: "deletion vector 가 모든 행을 지운 파일을 병합 읽기 · DV 컴팩션 · lookup 파일 생성 경로에서도 열지 않도록, deletion vector 를 먼저 읽어 빈 reader 를 돌려줍니다.",
-    en: "Reads the deletion vector first on the merge read path, used by merge reads, deletion-vector compaction and lookup files, and skips a data file whose rows are all deleted." },
-  { project: "paimon", pr: 12189, date: "26.12", tags: ["Performance", "Core"],
-    title: { ko: "DV 로 전부 지워진 데이터 파일 읽기 생략", en: "Skip data files fully deleted by deletion vectors" },
-    ko: "deletion vector 가 모든 행을 지운 데이터 파일도 끝까지 읽은 뒤 행을 버리던 것을, 파일을 열지 않도록 바꿉니다. 키 절반을 갱신한 200만 키 PK 테이블의 전체 읽기가 약 1,240ms 에서 820ms 로 줄었습니다.",
-    en: "Returns an empty reader for a data file whose rows are all deleted by its deletion vector instead of reading it in full. A full read of a 2M-key table with half its keys updated went from ~1,240 ms to ~820 ms." },
   { project: "iceberg-rust", pr: 4033, approved: true, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "time · date 파티션 값을 Java 처럼 포맷", en: "Format time and date partitions like Java" },
     ko: "identity 파티션 경로의 time · date 값이 iceberg-java 와 다르게 찍혀 다른 디렉터리에 쓰이던 문제를, time 은 Java 의 LocalTime 처럼, date 는 day 변환과 같은 형식으로 맞춰 고칩니다.",
@@ -446,7 +446,7 @@ export type Review = {
 };
 
 /** 리뷰 상태를 확인한 날짜 */
-export const REVIEWS_AS_OF = "2026-12-27";
+export const REVIEWS_AS_OF = "2026-12-28";
 
 export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] = [
   {
@@ -549,11 +549,11 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
     project: "paimon",
     label: "Paimon (Java)",
     items: [
+      { pr: 12192, status: "merged", author: "zhoulii", ko: "Spark : Data Evolution MERGE 에서 파티션 값 변경 거부", en: "Spark: reject partition value changes in Data Evolution MERGE" },
+      { pr: 12093, status: "merged", author: "skyyyy955", ko: "컬럼 이름 변경 시 array 집계 옵션 유지", en: "Preserve array aggregation options on column rename" },
       { pr: 12066, status: "merged", author: "taoran92", ko: "PyPaimon PK 벡터 검색 사전 필터의 중복 deletion vector 읽기 제거", en: "Avoid redundant deletion vector reads when pre-filtering PyPaimon primary-key vector searches" },
       { pr: 11800, status: "merged", author: "houlinchn", ko: "$files 에서 time travel 스냅샷의 파티션 나열", en: "List partitions of the time-travel snapshot in $files" },
       { pr: 11798, status: "merged", author: "QuakeWang", ko: "PK sorted-index 스캔에 계획된 스냅샷 사용", en: "Use the planned snapshot for primary-key sorted-index scans" },
-      { pr: 12192, status: "open", author: "zhoulii", ko: "Spark : Data Evolution MERGE 에서 파티션 값 변경 거부", en: "Spark: reject partition value changes in Data Evolution MERGE" },
-      { pr: 12093, status: "open", author: "skyyyy955", ko: "컬럼 이름 변경 시 array 집계 옵션 유지", en: "Preserve array aggregation options on column rename" },
       { pr: 11274, status: "open", author: "houlinchn", ko: "병합이 철회로 시작할 때 partial-update sum 수정", en: "Fix partial-update sums when a merge starts with a retraction" },
     ],
   },
