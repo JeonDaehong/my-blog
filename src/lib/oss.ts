@@ -43,6 +43,14 @@ export type Contribution = {
 };
 
 export const CONTRIBUTIONS: Contribution[] = [
+  { project: "paimon-rust", pr: 1952, impact: { ko: "쓰기 · 컴팩션 약 7.7→6.8초", en: "Write + compaction ~7.7→6.8 s" }, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "Lookup 키와 파일 키 범위를 한 번만 디코딩", en: "Decode lookup keys and file key ranges once" },
+    ko: "lookup 컴팩션이 키를 파일의 min/max 와 비교할 때마다 양쪽을 다시 디코딩하던 것을, 파일 범위는 처음에 한 번, 키는 조회마다 한 번만 디코딩하도록 바꿨습니다. DV 테이블 100만 키에 10% 갱신을 8번 돌린 측정(compaction-trigger 5)에서 컴팩션을 포함한 쓰기가 7.58~7.88초에서 6.77~6.79초로 줄었습니다.",
+    en: "Lookup compaction decoded both the key and the file's min/max on every comparison. File bounds are now decoded once up front and the key once per lookup. With 1M keys in a deletion-vector table and eight rounds of 10% updates (compaction trigger 5), writes with compaction went from 7.58–7.88 s to 6.77–6.79 s." },
+  { project: "paimon-rust", pr: 1954, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "DECIMAL sum · product 에 fail-on-overflow 적용", en: "Honor fail-on-overflow for DECIMAL sum and product" },
+    ko: "sum · product 집계에 fail-on-overflow 를 켜도 DECIMAL 결과가 선언한 정밀도를 넘으면 오류 없이 NULL 이 되던 문제를, Java 처럼 오류를 내도록 고쳤습니다. 옵션을 켜지 않았을 때는 그대로 NULL 입니다.",
+    en: "Fixed DECIMAL sum and product silently becoming NULL when the result exceeds the declared precision even with fail-on-overflow set. They now fail as in Java. Without the option the result is still NULL." },
   { project: "paimon", pr: 12311, date: "26.12", tags: ["Improvement"],
     title: { ko: "PyPaimon Python 실행에서 64비트 DV 읽기", en: "Read 64-bit deletion vectors in PyPaimon's Python execution" },
     ko: "PyPaimon 의 Python 실행이 Java 가 deletion-vectors.bitmap64 로 쓴 64비트 deletion vector 를 읽지 못하던 것을, 읽을 수 있게 했습니다. Java 처럼 CRC 도 확인해, 손상된 32비트 deletion vector 를 틀린 위치로 읽지 않습니다.",
@@ -283,6 +291,18 @@ export const CONTRIBUTIONS: Contribution[] = [
 
 /** 아직 열려 있는 내 PR. 머지되면 CONTRIBUTIONS 로 옮긴다 */
 export const OPEN_PRS: Contribution[] = [
+  { project: "paimon", pr: 12371, date: "26.12", tags: ["Bug Fix"],
+    title: { ko: "Flink : clustering override 테이블의 lookup join", en: "Flink: lookup join on clustering override tables" },
+    ko: "pk-clustering-override 를 켠 PK 테이블에서 기본 lookup.cache 로 하는 Flink lookup join 이 실패하거나 있는 행을 놓칠 수 있던 문제를, deduplicate 테이블은 full cache 를 쓰도록 바꿔 고칩니다. 지원하지 않는 경우에는 명확한 오류를 냅니다.",
+    en: "Fixes Flink lookup joins that fail or can miss rows with the default lookup.cache on primary key tables with pk-clustering-override. Deduplicate tables use the full cache, and unsupported cases are rejected with a clear message." },
+  { project: "paimon", pr: 12369, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "clustering override 테이블의 incremental diff", en: "Incremental diff of clustering override tables" },
+    ko: "pk-clustering-override 를 켠 PK 테이블의 incremental diff 가 바뀌지 않은 행까지 변경으로 돌려주던 문제를, 비교하기 전에 양쪽을 primary key 로 정렬해 고칩니다. 이 테이블들에는 정렬 비용이 한 번 더 듭니다.",
+    en: "Fixes incremental diffs returning unchanged rows as changes on primary key tables with pk-clustering-override, by sorting each side by primary key before comparing. This costs an extra sort for these tables." },
+  { project: "paimon", pr: 12368, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "DV merge-on-read 에서 병합된 행을 놓치는 필터 · shard", en: "Filters and shards missing merged rows in DV merge-on-read" },
+    ko: "deletion-vectors.merge-on-read 에서 병합한 행은 조건에 맞는데 파일 하나하나는 맞지 않으면 필터가 버킷을 건너뛰고, withShard 가 같은 키의 파일을 여러 shard 로 나누던 문제를 고칩니다.",
+    en: "With deletion-vectors.merge-on-read, fixes filters skipping a bucket when only the merged row matches, and withShard sending files with the same key to different shards." },
   { project: "iceberg-rust", pr: 4033, approved: true, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "time · date 파티션 값을 Java 처럼 포맷", en: "Format time and date partitions like Java" },
     ko: "identity 파티션 경로의 time · date 값이 iceberg-java 와 다르게 찍혀 다른 디렉터리에 쓰이던 문제를, time 은 Java 의 LocalTime 처럼, date 는 day 변환과 같은 형식으로 맞춰 고칩니다.",
@@ -355,6 +375,8 @@ export type Issue = {
 
 /** 직접 연 이슈. 질문 · 문의성 이슈는 뺐다 */
 export const ISSUES: Issue[] = [
+  { project: "paimon-rust", num: 1953, status: "closed", date: "26.12", ko: "DECIMAL sum · product 가 fail-on-overflow 를 무시", en: "DECIMAL sum and product ignore fail-on-overflow" },
+  { project: "paimon-rust", num: 1951, status: "closed", date: "26.12", ko: "PK lookup 이 비교할 때마다 키와 파일 범위를 디코딩", en: "Primary-key lookup decodes the key and file bounds for every comparison" },
   { project: "paimon-rust", num: 1936, status: "closed", date: "26.12", ko: "DELETE 뒤 partial-update INSERT 가 null 로 둔 컬럼에 삭제된 값이 남음", en: "Partial-update insert after a DELETE keeps the deleted values in its null columns" },
   { project: "iceberg-rust", num: 4032, status: "open", date: "26.12", ko: "identity 파티션 경로의 time · date 값이 iceberg-java 와 다름", en: "Identity partition paths for time and date differ from iceberg-java" },
   { project: "xtable", num: 1077, status: "open", date: "26.12", ko: "기존 Delta 타깃에 time zone 없는 timestamp 컬럼이 추가되면 동기화 실패", en: "Delta target sync fails when a timestamp without time zone column is added" },
@@ -546,11 +568,15 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
     project: "paimon-rust",
     label: "Paimon-Rust",
     items: [
+      { pr: 1948, status: "merged", author: "reswqa", ko: "PK full-text 검색에 스칼라 사전 필터 지원", en: "Support scalar prefilters for primary-key full-text search" },
+      { pr: 1941, status: "merged", author: "suxiaogang223", ko: "배정된 Delta · Changelog split 에서 스트리밍 binlog 읽기", en: "Read streaming binlog events from assigned Delta and Changelog splits" },
+      { pr: 1914, status: "merged", author: "reswqa", ko: "중첩 ROW 프로젝션을 Paimon 스캔으로 푸시다운", en: "Push down nested ROW projections into Paimon scans" },
       { pr: 1663, status: "merged", author: "chenjian2664", ko: "sequence group 의 first_value · first_non_null_value 를 Java 와 일치", en: "Align first_value and first_non_null_value with Java in sequence groups" },
       { pr: 1497, status: "merged", author: "XiaoHongbo-Hope", ko: "BTree Bloom 필터와 null 비트맵을 스캔 간 공유", en: "Share BTree Bloom filters and null bitmaps across scans" },
       { pr: 1625, status: "merged", author: "QuakeWang", ko: "컴팩션 계획 중 선택한 스냅샷 유지", en: "Preserve the selected snapshot during compaction planning" },
       { pr: 1601, status: "merged", author: "taoran92", ko: "컬럼 이름 변경 후에도 sequence.field 바인딩 유지", en: "Keep sequence.field bindings across column renames" },
       { pr: 1587, status: "merged", author: "QuakeWang", ko: "불확실한 커밋 뒤 DML 재실행 막기", en: "Avoid replaying DML after an uncertain commit" },
+      { pr: 1944, status: "open", author: "QuakeWang", ko: "chunk 단위 Arrow 쓰기 실패 뒤 일부만 커밋되는 것 방지", en: "Prevent partial commits after chunked Arrow write failures" },
       { pr: 1776, status: "open", author: "ZENOTME", ko: "PK 파일을 읽을 때 스냅샷 순서 지키기", en: "Honor snapshot ordering when reading primary-key files" },
       { pr: 1454, status: "open", author: "QuakeWang", ko: "같은 버킷의 오래된 PK DV 컴팩션 거부", en: "Reject stale same-bucket PK DV compaction" },
       { pr: 1329, status: "merged", author: "suxiaogang223", ko: "딕셔너리 인코딩 예산 소진 전 flush", en: "Flush before the dictionary encoding budget runs out" },
@@ -576,6 +602,8 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 12066, status: "merged", author: "taoran92", ko: "PyPaimon PK 벡터 검색 사전 필터의 중복 deletion vector 읽기 제거", en: "Avoid redundant deletion vector reads when pre-filtering PyPaimon primary-key vector searches" },
       { pr: 11800, status: "merged", author: "houlinchn", ko: "$files 에서 time travel 스냅샷의 파티션 나열", en: "List partitions of the time-travel snapshot in $files" },
       { pr: 11798, status: "merged", author: "QuakeWang", ko: "PK sorted-index 스캔에 계획된 스냅샷 사용", en: "Use the planned snapshot for primary-key sorted-index scans" },
+      { pr: 12358, status: "open", author: "YannByron", ko: "PyPaimon : 범위의 정수를 모두 찾으면 Bitmap 사전 스캔 중단", en: "PyPaimon: stop Bitmap dictionary scans once every integer in a range matches" },
+      { pr: 12355, status: "open", author: "YannByron", ko: "PyPaimon : 정수가 많은 IN 조건에서 BTree 키를 한 번만 스캔", en: "PyPaimon: scan BTree keys once for dense integer IN predicates" },
       { pr: 12305, status: "open", author: "fengruotj", ko: "PyPaimon : Contains · EndsWith · NotLike 조건의 파일 pruning 개선", en: "PyPaimon: improve file pruning for Contains, EndsWith and NotLike" },
       { pr: 11274, status: "open", author: "houlinchn", ko: "병합이 철회로 시작할 때 partial-update sum 수정", en: "Fix partial-update sums when a merge starts with a retraction" },
     ],
