@@ -43,6 +43,22 @@ export type Contribution = {
 };
 
 export const CONTRIBUTIONS: Contribution[] = [
+  { project: "paimon", pr: 12311, date: "26.12", tags: ["Improvement"],
+    title: { ko: "PyPaimon Python 실행에서 64비트 DV 읽기", en: "Read 64-bit deletion vectors in PyPaimon's Python execution" },
+    ko: "PyPaimon 의 Python 실행이 Java 가 deletion-vectors.bitmap64 로 쓴 64비트 deletion vector 를 읽지 못하던 것을, 읽을 수 있게 했습니다. Java 처럼 CRC 도 확인해, 손상된 32비트 deletion vector 를 틀린 위치로 읽지 않습니다.",
+    en: "Added read support for the 64-bit deletion vectors Java writes with deletion-vectors.bitmap64 to PyPaimon's Python execution. The reader also checks the CRC as Java does, so a corrupted 32-bit vector is no longer read with wrong positions." },
+  { project: "paimon", pr: 12353, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "일부 row group 에만 있는 Parquet 통계는 기록하지 않기", en: "Do not record partial Parquet row group statistics" },
+    ko: "import_files · migrate_table 로 등록한 Parquet 파일에서 일부 row group 에 통계가 없으면, 나머지의 min/max 가 파일 전체 범위로 기록되어 필터가 맞는 행을 놓치던 문제를 고쳤습니다. 이제 모든 row group 에 있을 때만 min/max 와 null 개수를 기록합니다.",
+    en: "Fixed filters losing matching rows in Parquet files registered by import_files or migrate_table when some row groups have no statistics. Min/max and the null count are now recorded only if every row group has them." },
+  { project: "paimon-rust", pr: 1907, impact: { ko: "컴팩션 약 34→8초", en: "Compaction ~34→8 s" }, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "최근에 쓴 Lookup 파일의 디코딩 결과 유지", en: "Keep the decoded parts of recently used Lookup Files" },
+    ko: "lookup 컴팩션이 파일을 오갈 때마다 인덱스 · 데이터 블록 · IPC batch 를 다시 읽고 디코딩하던 것을, 최근에 쓴 파일별로 같은 메모리 예산 안에서 유지하도록 바꿨습니다. DV 테이블 100만 키에 10% 갱신과 컴팩션을 8번 돌린 측정(compaction-trigger 5)에서 디코딩이 1,440,602번에서 22,590번으로, 시간이 33.9~35.0초에서 7.45~8.06초로 줄었습니다. 매번 전체를 컴팩션하는 trigger 2 에서는 시간이 그대로입니다.",
+    en: "Kept the parsed index, data block and IPC batch of each recently used Lookup File within the same memory budget, instead of decoding them again every time lookup compaction switches files. With 1M keys in a deletion-vector table and eight rounds of 10% updates and compaction (compaction trigger 5), decodes went from 1,440,602 to 22,590 and time from 33.9–35.0 s to 7.45–8.06 s. With trigger 2, where every round compacts everything, the time stays the same." },
+  { project: "paimon-rust", pr: 1937, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "삭제 뒤 partial-update 행을 새로 시작", en: "New partial-update row after a removing delete" },
+    ko: "partial-update.remove-record-on-delete 에서 DELETE 뒤에 온 INSERT 가 null 로 둔 컬럼에 삭제된 값이 다시 나타나던 문제를, Java 수정(#11711)을 옮겨 고쳤습니다. sequence group 이 없을 때 DELETE 뒤 첫 INSERT · UPDATE_AFTER 가 새 행을 시작합니다.",
+    en: "Ported the Java fix (#11711) for partial-update.remove-record-on-delete, so columns an insert leaves null no longer come back with the deleted values. Without sequence groups, the first INSERT or UPDATE_AFTER after a DELETE starts a new row." },
   { project: "paimon", pr: 12189, impact: { ko: "전체 읽기 1,240→820ms", en: "Full read 1,240→820 ms" }, date: "26.12", tags: ["Performance", "Core"],
     title: { ko: "DV 로 전부 지워진 데이터 파일 읽기 생략", en: "Skip data files fully deleted by deletion vectors" },
     ko: "deletion vector 가 모든 행을 지운 데이터 파일도 끝까지 읽은 뒤 행을 버리던 것을, 파일을 열지 않도록 바꿨습니다. 키 절반을 갱신한 200만 키 PK 테이블(파일 375개 중 125개가 전부 삭제)의 전체 읽기가 약 1,240ms 에서 820ms 로 줄었습니다.",
@@ -339,6 +355,7 @@ export type Issue = {
 
 /** 직접 연 이슈. 질문 · 문의성 이슈는 뺐다 */
 export const ISSUES: Issue[] = [
+  { project: "paimon-rust", num: 1936, status: "closed", date: "26.12", ko: "DELETE 뒤 partial-update INSERT 가 null 로 둔 컬럼에 삭제된 값이 남음", en: "Partial-update insert after a DELETE keeps the deleted values in its null columns" },
   { project: "iceberg-rust", num: 4032, status: "open", date: "26.12", ko: "identity 파티션 경로의 time · date 값이 iceberg-java 와 다름", en: "Identity partition paths for time and date differ from iceberg-java" },
   { project: "xtable", num: 1077, status: "open", date: "26.12", ko: "기존 Delta 타깃에 time zone 없는 timestamp 컬럼이 추가되면 동기화 실패", en: "Delta target sync fails when a timestamp without time zone column is added" },
   { project: "xtable", num: 1076, status: "open", date: "26.12", ko: "Paimon TIMESTAMP 를 time zone 있는 timestamp 로 변환해 타깃 필터가 행을 놓침", en: "Paimon TIMESTAMP becomes a timestamp with time zone, so target filters miss rows" },
@@ -391,6 +408,10 @@ export type Thread = {
 
 /** dev@ 메일링리스트에 직접 열거나 참여한 스레드 */
 export const THREADS: Thread[] = [
+  { project: "iceberg", list: "dev@iceberg.apache.org", id: "dq42pxl4vlgyothrl7p9hq0yy280020m", date: "26.12", kind: "vote",
+    title: { ko: "스펙 투표 : AES GCM Stream 블록 번호는 0부터", en: "Spec vote: AES GCM Stream block numbers start from 0" } },
+  { project: "paimon-rust", list: "dev@paimon.apache.org", id: "npmk6br7v07onzx8ykssps35b39o77d6", date: "26.12", kind: "vote",
+    title: { ko: "Paimon Rust 0.6.0 릴리스 투표 (RC2)", en: "Release vote: Paimon Rust 0.6.0 (RC2)" } },
   { project: "paimon", list: "dev@paimon.apache.org", id: "lfdltm406ox241pt77ldcdlcdm3w4g4h", date: "26.12", kind: "vote",
     title: { ko: "Paimon Vector Index 0.7.0 릴리스 투표 (RC1)", en: "Release vote: Paimon Vector Index 0.7.0 (RC1)" } },
   { project: "paimon", list: "dev@paimon.apache.org", id: "fw8l08w0vdskclchx3s3vp9n629m5p99", date: "26.12", kind: "vote",
@@ -446,7 +467,7 @@ export type Review = {
 };
 
 /** 리뷰 상태를 확인한 날짜 */
-export const REVIEWS_AS_OF = "2026-12-28";
+export const REVIEWS_AS_OF = "2026-12-29";
 
 export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] = [
   {
@@ -525,6 +546,7 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
     project: "paimon-rust",
     label: "Paimon-Rust",
     items: [
+      { pr: 1663, status: "merged", author: "chenjian2664", ko: "sequence group 의 first_value · first_non_null_value 를 Java 와 일치", en: "Align first_value and first_non_null_value with Java in sequence groups" },
       { pr: 1497, status: "merged", author: "XiaoHongbo-Hope", ko: "BTree Bloom 필터와 null 비트맵을 스캔 간 공유", en: "Share BTree Bloom filters and null bitmaps across scans" },
       { pr: 1625, status: "merged", author: "QuakeWang", ko: "컴팩션 계획 중 선택한 스냅샷 유지", en: "Preserve the selected snapshot during compaction planning" },
       { pr: 1601, status: "merged", author: "taoran92", ko: "컬럼 이름 변경 후에도 sequence.field 바인딩 유지", en: "Keep sequence.field bindings across column renames" },
@@ -554,6 +576,7 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 12066, status: "merged", author: "taoran92", ko: "PyPaimon PK 벡터 검색 사전 필터의 중복 deletion vector 읽기 제거", en: "Avoid redundant deletion vector reads when pre-filtering PyPaimon primary-key vector searches" },
       { pr: 11800, status: "merged", author: "houlinchn", ko: "$files 에서 time travel 스냅샷의 파티션 나열", en: "List partitions of the time-travel snapshot in $files" },
       { pr: 11798, status: "merged", author: "QuakeWang", ko: "PK sorted-index 스캔에 계획된 스냅샷 사용", en: "Use the planned snapshot for primary-key sorted-index scans" },
+      { pr: 12305, status: "open", author: "fengruotj", ko: "PyPaimon : Contains · EndsWith · NotLike 조건의 파일 pruning 개선", en: "PyPaimon: improve file pruning for Contains, EndsWith and NotLike" },
       { pr: 11274, status: "open", author: "houlinchn", ko: "병합이 철회로 시작할 때 partial-update sum 수정", en: "Fix partial-update sums when a merge starts with a retraction" },
     ],
   },
