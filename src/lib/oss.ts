@@ -43,6 +43,10 @@ export type Contribution = {
 };
 
 export const CONTRIBUTIONS: Contribution[] = [
+  { project: "iceberg-rust", pr: 3916, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "chrono 범위 밖 날짜 · 타임스탬프 포맷", en: "Dates and timestamps outside chrono's range" },
+    ko: "chrono 가 표현하지 못하는 날짜 · 타임스탬프에서 day 파티션 값과 JSON 변환이 panic 하던 문제를, 400년 주기를 이용해 모든 값을 Java 와 같은 문자열로 쓰도록 고쳤습니다. 그렇게 쓴 JSON 값은 다시 읽을 수도 있습니다.",
+    en: "Fixed day partition values and JSON conversion panicking on dates and timestamps outside chrono's range. Every value is now written as the same string as in Java, using the 400-year calendar cycle, and the JSON values can be read back." },
   { project: "paimon-rust", pr: 1952, impact: { ko: "쓰기 · 컴팩션 약 7.7→6.8초", en: "Write + compaction ~7.7→6.8 s" }, date: "26.12", tags: ["Performance", "Core"],
     title: { ko: "Lookup 키와 파일 키 범위를 한 번만 디코딩", en: "Decode lookup keys and file key ranges once" },
     ko: "lookup 컴팩션이 키를 파일의 min/max 와 비교할 때마다 양쪽을 다시 디코딩하던 것을, 파일 범위는 처음에 한 번, 키는 조회마다 한 번만 디코딩하도록 바꿨습니다. DV 테이블 100만 키에 10% 갱신을 8번 돌린 측정(compaction-trigger 5)에서 컴팩션을 포함한 쓰기가 7.58~7.88초에서 6.77~6.79초로 줄었습니다.",
@@ -291,6 +295,14 @@ export const CONTRIBUTIONS: Contribution[] = [
 
 /** 아직 열려 있는 내 PR. 머지되면 CONTRIBUTIONS 로 옮긴다 */
 export const OPEN_PRS: Contribution[] = [
+  { project: "paimon-rust", pr: 1991, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "Bitmap 인덱스 prefix 조회에서 맞는 사전 블록만 읽기", en: "Read only matching dictionary blocks for Bitmap prefix lookups" },
+    ko: "Bitmap 글로벌 인덱스의 prefix 조회(LIKE 'abc%')가 사전 블록을 전부 읽던 것을, prefix 가 들어갈 수 있는 블록만 읽도록 바꿉니다. 100만 키에서 100개가 맞는 조회가 44.6ms 에서 0.07ms 로 줄었습니다.",
+    en: "Prefix lookups (LIKE 'abc%') on a Bitmap global index read every dictionary block. They now read only the blocks that can hold the prefix. With 1M keys and 100 matches, a lookup went from 44.6 ms to 0.07 ms." },
+  { project: "paimon-rust", pr: 1989, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "min 이 0 이 아닌 BSI 파일 인덱스 읽기", en: "Read BSI file indexes with a non-zero min" },
+    ko: "Java Paimon 이 min 을 0 이 아닌 값으로 쓴 BSI 파일 인덱스를 거부해 파일을 걸러내지 못하던 문제를, 그런 인덱스도 읽도록 고칩니다.",
+    en: "Reads the BSI file indexes that Java Paimon now writes with a non-zero min. They were rejected and skipped, so files were not pruned." },
   { project: "paimon", pr: 12371, date: "26.12", tags: ["Bug Fix"],
     title: { ko: "Flink : clustering override 테이블의 lookup join", en: "Flink: lookup join on clustering override tables" },
     ko: "pk-clustering-override 를 켠 PK 테이블에서 기본 lookup.cache 로 하는 Flink lookup join 이 실패하거나 있는 행을 놓칠 수 있던 문제를, deduplicate 테이블은 full cache 를 쓰도록 바꿔 고칩니다. 지원하지 않는 경우에는 명확한 오류를 냅니다.",
@@ -327,7 +339,7 @@ export const OPEN_PRS: Contribution[] = [
     title: { ko: "Paimon TIMESTAMP 를 time zone 없는 timestamp 로 변환", en: "Paimon TIMESTAMP as timestamp without time zone" },
     ko: "Paimon TIMESTAMP 가 time zone 있는 timestamp 로 변환되어 Iceberg · Delta 타깃의 필터가 행을 놓치던 문제를, TIMESTAMP_NTZ 로 변환하도록 고칩니다.",
     en: "Converts Paimon TIMESTAMP columns to timestamps without time zone, so filters on the Iceberg and Delta targets stop missing rows." },
-  { project: "xtable", pr: 1078, date: "26.12", tags: ["Bug Fix"],
+  { project: "xtable", pr: 1078, approved: true, date: "26.12", tags: ["Bug Fix"],
     title: { ko: "Delta 타깃에 설정한 테이블 속성 유지", en: "Keep table properties set on a Delta target" },
     ko: "Standalone Delta 타깃이 동기화마다 테이블 설정을 새로 만들어, 타깃에 직접 켠 delta.enableDeletionVectors 같은 속성이 사라지던 문제를 고칩니다.",
     en: "Keeps properties set on a Standalone Delta target, such as delta.enableDeletionVectors, instead of dropping them on every sync." },
@@ -335,10 +347,6 @@ export const OPEN_PRS: Contribution[] = [
     title: { ko: "DV 있는 Paimon append 테이블 동기화 실패 처리", en: "Fail the sync on Paimon deletion vectors" },
     ko: "Paimon append 테이블의 deletion vector 를 무시해 삭제된 행이 Iceberg · Delta 에 남던 것을, 조용히 성공하지 않고 동기화를 실패시키도록 바꿉니다.",
     en: "Fails the sync when a Paimon append table has deletion vectors, instead of reporting success while deleted rows stay in the targets." },
-  { project: "iceberg-rust", pr: 3916, approved: true, date: "26.12", tags: ["Bug Fix", "Core"],
-    title: { ko: "chrono 범위 밖 날짜 · 타임스탬프 포맷", en: "Dates and timestamps outside chrono's range" },
-    ko: "chrono 가 표현하지 못하는 날짜 · 타임스탬프에서 panic 하던 포맷과 파싱을, 400년 주기를 이용해 모든 값에서 동작하게 고칩니다.",
-    en: "Formats and parses every date and timestamp value, including those outside chrono's range, instead of panicking." },
   { project: "xtable", pr: 1067, date: "26.12", tags: ["RFC"],
     title: { ko: "RFC-6 : Iceberg 소스의 row-level delete", en: "RFC-6: Row-level deletes from Iceberg sources" },
     ko: "Iceberg 소스의 row-level delete 를 무시하거나 실패시키는 대신 변환하는 방법을 제안하는 RFC 입니다. 1단계는 Iceberg v3 deletion vector 를 Delta 가 그대로 가리키게 합니다.",
@@ -375,6 +383,9 @@ export type Issue = {
 
 /** 직접 연 이슈. 질문 · 문의성 이슈는 뺐다 */
 export const ISSUES: Issue[] = [
+  { project: "paimon-rust", num: 1990, status: "open", date: "26.12", ko: "Bitmap 글로벌 인덱스의 prefix 조회가 사전 블록을 전부 읽음", en: "Prefix lookups on a Bitmap global index read every dictionary block" },
+  { project: "paimon-rust", num: 1988, status: "open", date: "26.12", ko: "현재 Java Paimon 이 쓴 BSI 파일 인덱스가 무시됨", en: "BSI file indexes written by current Java Paimon are ignored" },
+  { project: "iceberg-rust", num: 4074, status: "open", date: "26.12", ko: "하루 범위를 벗어난 time 값에서 Literal::try_into_json 이 panic", en: "Literal::try_into_json panics on a time outside one day" },
   { project: "paimon-rust", num: 1953, status: "closed", date: "26.12", ko: "DECIMAL sum · product 가 fail-on-overflow 를 무시", en: "DECIMAL sum and product ignore fail-on-overflow" },
   { project: "paimon-rust", num: 1951, status: "closed", date: "26.12", ko: "PK lookup 이 비교할 때마다 키와 파일 범위를 디코딩", en: "Primary-key lookup decodes the key and file bounds for every comparison" },
   { project: "paimon-rust", num: 1936, status: "closed", date: "26.12", ko: "DELETE 뒤 partial-update INSERT 가 null 로 둔 컬럼에 삭제된 값이 남음", en: "Partial-update insert after a DELETE keeps the deleted values in its null columns" },
@@ -489,7 +500,7 @@ export type Review = {
 };
 
 /** 리뷰 상태를 확인한 날짜 */
-export const REVIEWS_AS_OF = "2026-12-29";
+export const REVIEWS_AS_OF = "2026-12-30";
 
 export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] = [
   {
@@ -612,13 +623,13 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
     project: "xtable",
     label: "XTable",
     items: [
+      { pr: 1020, status: "merged", author: "Indian-boult", ko: "Delta Standalone timestamp 통계를 밀리초 · UTC 오프셋으로 쓰기", en: "Write Delta Standalone timestamp stats with milliseconds and a UTC offset" },
       { pr: 1073, status: "open", author: "Indian-boult", ko: "Delta column mapping 메타데이터에 원본 field id 넣지 않기", en: "Keep source field ids out of Delta column mapping metadata" },
       { pr: 1060, status: "open", author: "the-other-tim-brown", ko: "밀리초 컬럼의 Iceberg timestamp 통계를 마이크로초로", en: "Write Iceberg timestamp stats in micros for millisecond columns" },
       { pr: 1058, status: "open", author: "shubhammittal92", ko: "Paimon 파티션 값을 타입 있는 값으로 변환", en: "Convert Paimon partition values to typed values" },
       { pr: 1057, status: "open", author: "shubhammittal92", ko: "레코드 키가 nullable 이 되면 Iceberg identifier 필드 맞추기", en: "Reconcile Iceberg identifier fields when a record key becomes nullable" },
       { pr: 1036, status: "open", author: "sahilkhan786000", ko: "Delta column mapping 에서 generated 파티션 해석 수정", en: "Fix generated partition resolution with Delta column mapping" },
       { pr: 1027, status: "open", author: "Indian-boult", ko: "row-level delete 파일이 있는 Iceberg 소스 동기화 실패 처리", en: "Fail the sync when an Iceberg source has row-level delete files" },
-      { pr: 1020, status: "open", author: "Indian-boult", ko: "Delta Standalone timestamp 통계를 밀리초 · UTC 오프셋으로 쓰기", en: "Write Delta Standalone timestamp stats with milliseconds and a UTC offset" },
     ],
   },
   {
