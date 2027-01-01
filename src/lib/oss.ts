@@ -319,7 +319,7 @@ export const CONTRIBUTIONS: Contribution[] = [
 
 /** 아직 열려 있는 내 PR. 머지되면 CONTRIBUTIONS 로 옮긴다 */
 export const OPEN_PRS: Contribution[] = [
-  { project: "iceberg-rust", pr: 4083, date: "26.12", tags: ["Bug Fix", "Core"],
+  { project: "iceberg-rust", pr: 4083, approved: true, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "하루 범위를 벗어난 time 의 JSON 변환 오류 처리", en: "Return an error for a time outside one day in JSON" },
     ko: "하루 범위를 벗어난 time 값을 JSON 으로 바꿀 때 panic 하거나 일부 큰 값이 틀린 시각으로 쓰이던 문제를, iceberg-java 처럼 거부해 DataInvalid 오류를 내도록 고칩니다.",
     en: "Returns a DataInvalid error when a time outside one day is converted to JSON, instead of panicking or writing a wrong time for some large values. iceberg-java rejects these values too." },
