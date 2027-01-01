@@ -43,6 +43,30 @@ export type Contribution = {
 };
 
 export const CONTRIBUTIONS: Contribution[] = [
+  { project: "xtable", pr: 1078, date: "27.01", tags: ["Bug Fix"],
+    title: { ko: "Delta 타깃에 설정한 테이블 속성 유지", en: "Keep table properties set on a Delta target" },
+    ko: "Standalone Delta 타깃이 동기화마다 테이블 설정을 새로 만들어, 타깃에 직접 켠 delta.enableDeletionVectors 같은 속성이 사라지던 문제를 고쳤습니다. column mapping 설정은 이어받지 않습니다.",
+    en: "Fixed the Standalone Delta target rebuilding the table configuration on every sync, which dropped properties set on the target such as delta.enableDeletionVectors. Column mapping keys are not carried over." },
+  { project: "xtable", pr: 1079, date: "27.01", tags: ["Bug Fix"],
+    title: { ko: "Paimon TIMESTAMP 를 time zone 없는 timestamp 로 변환", en: "Paimon TIMESTAMP as timestamp without time zone" },
+    ko: "Paimon TIMESTAMP 가 time zone 있는 timestamp 로 변환되어 Iceberg · Delta 타깃의 필터가 행을 놓치던 문제를, TIMESTAMP_NTZ 로 변환하도록 고쳤습니다.",
+    en: "Paimon TIMESTAMP columns are now converted to timestamps without time zone, so filters on the Iceberg and Delta targets stop missing rows." },
+  { project: "paimon", pr: 12369, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "clustering override 테이블의 incremental diff", en: "Incremental diff of clustering override tables" },
+    ko: "pk-clustering-override 를 켠 PK 테이블의 incremental diff 가 바뀌지 않은 행까지 변경으로 돌려주던 문제를, 비교하기 전에 양쪽을 primary key 로 정렬해 고쳤습니다. 이 테이블들에는 정렬 비용이 한 번 더 듭니다.",
+    en: "Fixed incremental diffs returning unchanged rows as changes on primary key tables with pk-clustering-override, by sorting each side by primary key before comparing. This costs an extra sort for these tables." },
+  { project: "paimon", pr: 12371, date: "26.12", tags: ["Bug Fix"],
+    title: { ko: "Flink : clustering override 테이블의 lookup join", en: "Flink: lookup join on clustering override tables" },
+    ko: "pk-clustering-override 를 켠 PK 테이블에서 기본 lookup.cache 로 하는 Flink lookup join 이 실패하거나 있는 행을 놓칠 수 있던 문제를, deduplicate 테이블은 full cache 를 쓰도록 바꿔 고쳤습니다. 지원하지 않는 경우에는 명확한 오류를 냅니다.",
+    en: "Fixed Flink lookup joins that failed or could miss rows with the default lookup.cache on primary key tables with pk-clustering-override. Deduplicate tables use the full cache, and unsupported cases are rejected with a clear message." },
+  { project: "paimon-rust", pr: 1989, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "min 이 0 이 아닌 BSI 파일 인덱스 읽기", en: "Read BSI file indexes with a non-zero min" },
+    ko: "Java Paimon 이 min 을 0 이 아닌 값으로 쓴 BSI 파일 인덱스를 거부해 파일을 걸러내지 못하던 문제를, 그런 인덱스도 읽도록 고쳤습니다.",
+    en: "Fixed BSI file indexes that Java Paimon writes with a non-zero min being rejected and skipped, which left files unpruned. They are now read." },
+  { project: "paimon-rust", pr: 1991, impact: { ko: "prefix 조회 44.6→0.07ms", en: "Prefix lookup 44.6→0.07 ms" }, date: "26.12", tags: ["Performance", "Core"],
+    title: { ko: "Bitmap 인덱스 prefix 조회에서 맞는 사전 블록만 읽기", en: "Read only matching dictionary blocks for Bitmap prefix lookups" },
+    ko: "Bitmap 글로벌 인덱스의 prefix 조회(LIKE 'abc%')가 사전 블록을 전부 읽던 것을, prefix 가 들어갈 수 있는 블록만 읽도록 바꿨습니다. 100만 키에서 100개가 맞는 조회가 44.6ms 에서 0.07ms 로 줄었습니다. 모든 키가 맞는 조회는 시간이 거의 그대로입니다.",
+    en: "Prefix lookups (LIKE 'abc%') on a Bitmap global index read every dictionary block. They now read only the blocks that can hold the prefix. With 1M keys and 100 matches, a lookup went from 44.6 ms to 0.07 ms. When every key matches, the time stays about the same." },
   { project: "iceberg-rust", pr: 3916, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "chrono 범위 밖 날짜 · 타임스탬프 포맷", en: "Dates and timestamps outside chrono's range" },
     ko: "chrono 가 표현하지 못하는 날짜 · 타임스탬프에서 day 파티션 값과 JSON 변환이 panic 하던 문제를, 400년 주기를 이용해 모든 값을 Java 와 같은 문자열로 쓰도록 고쳤습니다. 그렇게 쓴 JSON 값은 다시 읽을 수도 있습니다.",
@@ -295,22 +319,10 @@ export const CONTRIBUTIONS: Contribution[] = [
 
 /** 아직 열려 있는 내 PR. 머지되면 CONTRIBUTIONS 로 옮긴다 */
 export const OPEN_PRS: Contribution[] = [
-  { project: "paimon-rust", pr: 1991, date: "26.12", tags: ["Performance", "Core"],
-    title: { ko: "Bitmap 인덱스 prefix 조회에서 맞는 사전 블록만 읽기", en: "Read only matching dictionary blocks for Bitmap prefix lookups" },
-    ko: "Bitmap 글로벌 인덱스의 prefix 조회(LIKE 'abc%')가 사전 블록을 전부 읽던 것을, prefix 가 들어갈 수 있는 블록만 읽도록 바꿉니다. 100만 키에서 100개가 맞는 조회가 44.6ms 에서 0.07ms 로 줄었습니다.",
-    en: "Prefix lookups (LIKE 'abc%') on a Bitmap global index read every dictionary block. They now read only the blocks that can hold the prefix. With 1M keys and 100 matches, a lookup went from 44.6 ms to 0.07 ms." },
-  { project: "paimon-rust", pr: 1989, date: "26.12", tags: ["Bug Fix", "Core"],
-    title: { ko: "min 이 0 이 아닌 BSI 파일 인덱스 읽기", en: "Read BSI file indexes with a non-zero min" },
-    ko: "Java Paimon 이 min 을 0 이 아닌 값으로 쓴 BSI 파일 인덱스를 거부해 파일을 걸러내지 못하던 문제를, 그런 인덱스도 읽도록 고칩니다.",
-    en: "Reads the BSI file indexes that Java Paimon now writes with a non-zero min. They were rejected and skipped, so files were not pruned." },
-  { project: "paimon", pr: 12371, date: "26.12", tags: ["Bug Fix"],
-    title: { ko: "Flink : clustering override 테이블의 lookup join", en: "Flink: lookup join on clustering override tables" },
-    ko: "pk-clustering-override 를 켠 PK 테이블에서 기본 lookup.cache 로 하는 Flink lookup join 이 실패하거나 있는 행을 놓칠 수 있던 문제를, deduplicate 테이블은 full cache 를 쓰도록 바꿔 고칩니다. 지원하지 않는 경우에는 명확한 오류를 냅니다.",
-    en: "Fixes Flink lookup joins that fail or can miss rows with the default lookup.cache on primary key tables with pk-clustering-override. Deduplicate tables use the full cache, and unsupported cases are rejected with a clear message." },
-  { project: "paimon", pr: 12369, date: "26.12", tags: ["Bug Fix", "Core"],
-    title: { ko: "clustering override 테이블의 incremental diff", en: "Incremental diff of clustering override tables" },
-    ko: "pk-clustering-override 를 켠 PK 테이블의 incremental diff 가 바뀌지 않은 행까지 변경으로 돌려주던 문제를, 비교하기 전에 양쪽을 primary key 로 정렬해 고칩니다. 이 테이블들에는 정렬 비용이 한 번 더 듭니다.",
-    en: "Fixes incremental diffs returning unchanged rows as changes on primary key tables with pk-clustering-override, by sorting each side by primary key before comparing. This costs an extra sort for these tables." },
+  { project: "iceberg-rust", pr: 4083, date: "26.12", tags: ["Bug Fix", "Core"],
+    title: { ko: "하루 범위를 벗어난 time 의 JSON 변환 오류 처리", en: "Return an error for a time outside one day in JSON" },
+    ko: "하루 범위를 벗어난 time 값을 JSON 으로 바꿀 때 panic 하거나 일부 큰 값이 틀린 시각으로 쓰이던 문제를, iceberg-java 처럼 거부해 DataInvalid 오류를 내도록 고칩니다.",
+    en: "Returns a DataInvalid error when a time outside one day is converted to JSON, instead of panicking or writing a wrong time for some large values. iceberg-java rejects these values too." },
   { project: "paimon", pr: 12368, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "DV merge-on-read 에서 병합된 행을 놓치는 필터 · shard", en: "Filters and shards missing merged rows in DV merge-on-read" },
     ko: "deletion-vectors.merge-on-read 에서 병합한 행은 조건에 맞는데 파일 하나하나는 맞지 않으면 필터가 버킷을 건너뛰고, withShard 가 같은 키의 파일을 여러 shard 로 나누던 문제를 고칩니다.",
@@ -335,14 +347,6 @@ export const OPEN_PRS: Contribution[] = [
     title: { ko: "Delta 타깃에 timestampNtz 기능 켜기", en: "Enable timestampNtz on Delta targets" },
     ko: "이미 있는 Delta 타깃에 time zone 없는 timestamp 컬럼이 추가되면 동기화가 실패하던 문제를, 그런 컬럼이 있을 때 timestampNtz 기능을 켜서 고칩니다.",
     en: "Fixes the Delta target sync that failed when a timestamp column without time zone was added to an existing table, by enabling the timestampNtz feature." },
-  { project: "xtable", pr: 1079, date: "26.12", tags: ["Bug Fix"],
-    title: { ko: "Paimon TIMESTAMP 를 time zone 없는 timestamp 로 변환", en: "Paimon TIMESTAMP as timestamp without time zone" },
-    ko: "Paimon TIMESTAMP 가 time zone 있는 timestamp 로 변환되어 Iceberg · Delta 타깃의 필터가 행을 놓치던 문제를, TIMESTAMP_NTZ 로 변환하도록 고칩니다.",
-    en: "Converts Paimon TIMESTAMP columns to timestamps without time zone, so filters on the Iceberg and Delta targets stop missing rows." },
-  { project: "xtable", pr: 1078, approved: true, date: "26.12", tags: ["Bug Fix"],
-    title: { ko: "Delta 타깃에 설정한 테이블 속성 유지", en: "Keep table properties set on a Delta target" },
-    ko: "Standalone Delta 타깃이 동기화마다 테이블 설정을 새로 만들어, 타깃에 직접 켠 delta.enableDeletionVectors 같은 속성이 사라지던 문제를 고칩니다.",
-    en: "Keeps properties set on a Standalone Delta target, such as delta.enableDeletionVectors, instead of dropping them on every sync." },
   { project: "xtable", pr: 1070, date: "26.12", tags: ["Bug Fix"],
     title: { ko: "DV 있는 Paimon append 테이블 동기화 실패 처리", en: "Fail the sync on Paimon deletion vectors" },
     ko: "Paimon append 테이블의 deletion vector 를 무시해 삭제된 행이 Iceberg · Delta 에 남던 것을, 조용히 성공하지 않고 동기화를 실패시키도록 바꿉니다.",
@@ -383,16 +387,16 @@ export type Issue = {
 
 /** 직접 연 이슈. 질문 · 문의성 이슈는 뺐다 */
 export const ISSUES: Issue[] = [
-  { project: "paimon-rust", num: 1990, status: "open", date: "26.12", ko: "Bitmap 글로벌 인덱스의 prefix 조회가 사전 블록을 전부 읽음", en: "Prefix lookups on a Bitmap global index read every dictionary block" },
-  { project: "paimon-rust", num: 1988, status: "open", date: "26.12", ko: "현재 Java Paimon 이 쓴 BSI 파일 인덱스가 무시됨", en: "BSI file indexes written by current Java Paimon are ignored" },
+  { project: "paimon-rust", num: 1990, status: "closed", date: "26.12", ko: "Bitmap 글로벌 인덱스의 prefix 조회가 사전 블록을 전부 읽음", en: "Prefix lookups on a Bitmap global index read every dictionary block" },
+  { project: "paimon-rust", num: 1988, status: "closed", date: "26.12", ko: "현재 Java Paimon 이 쓴 BSI 파일 인덱스가 무시됨", en: "BSI file indexes written by current Java Paimon are ignored" },
   { project: "iceberg-rust", num: 4074, status: "open", date: "26.12", ko: "하루 범위를 벗어난 time 값에서 Literal::try_into_json 이 panic", en: "Literal::try_into_json panics on a time outside one day" },
   { project: "paimon-rust", num: 1953, status: "closed", date: "26.12", ko: "DECIMAL sum · product 가 fail-on-overflow 를 무시", en: "DECIMAL sum and product ignore fail-on-overflow" },
   { project: "paimon-rust", num: 1951, status: "closed", date: "26.12", ko: "PK lookup 이 비교할 때마다 키와 파일 범위를 디코딩", en: "Primary-key lookup decodes the key and file bounds for every comparison" },
   { project: "paimon-rust", num: 1936, status: "closed", date: "26.12", ko: "DELETE 뒤 partial-update INSERT 가 null 로 둔 컬럼에 삭제된 값이 남음", en: "Partial-update insert after a DELETE keeps the deleted values in its null columns" },
   { project: "iceberg-rust", num: 4032, status: "open", date: "26.12", ko: "identity 파티션 경로의 time · date 값이 iceberg-java 와 다름", en: "Identity partition paths for time and date differ from iceberg-java" },
   { project: "xtable", num: 1077, status: "open", date: "26.12", ko: "기존 Delta 타깃에 time zone 없는 timestamp 컬럼이 추가되면 동기화 실패", en: "Delta target sync fails when a timestamp without time zone column is added" },
-  { project: "xtable", num: 1076, status: "open", date: "26.12", ko: "Paimon TIMESTAMP 를 time zone 있는 timestamp 로 변환해 타깃 필터가 행을 놓침", en: "Paimon TIMESTAMP becomes a timestamp with time zone, so target filters miss rows" },
-  { project: "xtable", num: 1075, status: "open", date: "26.12", ko: "Delta 타깃이 동기화마다 타깃에 설정한 테이블 속성을 지움", en: "Delta target drops table properties set on the target on every sync" },
+  { project: "xtable", num: 1076, status: "closed", date: "26.12", ko: "Paimon TIMESTAMP 를 time zone 있는 timestamp 로 변환해 타깃 필터가 행을 놓침", en: "Paimon TIMESTAMP becomes a timestamp with time zone, so target filters miss rows" },
+  { project: "xtable", num: 1075, status: "closed", date: "26.12", ko: "Delta 타깃이 동기화마다 타깃에 설정한 테이블 속성을 지움", en: "Delta target drops table properties set on the target on every sync" },
   { project: "xtable", num: 1068, status: "closed", date: "26.12", ko: "Paimon 소스가 ORC · Avro 파일을 Parquet 으로 보고", en: "Paimon source reports ORC and Avro files as Parquet" },
   { project: "iceberg-rust", num: 3899, status: "open", date: "26.12", ko: "주석 없는 BYTE_ARRAY 문자열과 반대 isAdjustedToUTC 타임스탬프를 읽지 못함", en: "Unannotated BYTE_ARRAY strings and opposite isAdjustedToUTC timestamps don't read" },
   { project: "xtable", num: 1066, status: "open", date: "26.12", ko: "Paimon 소스가 deletion vector 를 무시해 삭제 행이 되살아남", en: "Paimon source ignores deletion vectors, so deleted rows come back" },
@@ -441,6 +445,10 @@ export type Thread = {
 
 /** dev@ 메일링리스트에 직접 열거나 참여한 스레드 */
 export const THREADS: Thread[] = [
+  { project: "paimon", list: "dev@paimon.apache.org", id: "4yw3x8glbpqodho13p3b9b75pnfpwvdt", date: "27.01", kind: "discuss",
+    title: { ko: "PyPaimon 을 paimon-rust 로 옮기고 릴리스 버전 맞추기", en: "Move PyPaimon to paimon-rust and align release versions" } },
+  { project: "paimon", list: "dev@paimon.apache.org", id: "6yz4vbycf13qks7127zqfp5vtfg5s1jf", date: "26.12", kind: "discuss", started: true,
+    title: { ko: "Paimon Java · Rust 공용 merge 테스트 케이스", en: "Shared merge test cases for Paimon Java and Rust" } },
   { project: "iceberg", list: "dev@iceberg.apache.org", id: "dq42pxl4vlgyothrl7p9hq0yy280020m", date: "26.12", kind: "vote",
     title: { ko: "스펙 투표 : AES GCM Stream 블록 번호는 0부터", en: "Spec vote: AES GCM Stream block numbers start from 0" } },
   { project: "paimon-rust", list: "dev@paimon.apache.org", id: "npmk6br7v07onzx8ykssps35b39o77d6", date: "26.12", kind: "vote",
@@ -500,7 +508,7 @@ export type Review = {
 };
 
 /** 리뷰 상태를 확인한 날짜 */
-export const REVIEWS_AS_OF = "2026-12-30";
+export const REVIEWS_AS_OF = "2027-01-01";
 
 export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] = [
   {
@@ -579,6 +587,13 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
     project: "paimon-rust",
     label: "Paimon-Rust",
     items: [
+      { pr: 2055, status: "merged", author: "JingsongLi", ko: "Python : 계획한 split 별 컬럼 min · max 제공", en: "Python: expose per-split column min and max on captured plans" },
+      { pr: 2051, status: "merged", author: "JingsongLi", ko: "row ID 선택 뒤에도 계획 카운터가 유지되는지 테스트", en: "Test that row-ID selection preserves planning counters" },
+      { pr: 2044, status: "merged", author: "YannByron", ko: "행 선택 읽기에서 이미 읽은 Parquet footer 재사용 (perf)", en: "Reuse complete Parquet footer reads for row selections (perf)" },
+      { pr: 2019, status: "merged", author: "QuakeWang", ko: "스냅샷 ID · 타임스탬프 사이의 incremental diff 지원", en: "Support incremental diffs between snapshot IDs and timestamps" },
+      { pr: 1987, status: "merged", author: "reswqa", ko: "PK 하이브리드 검색에 스칼라 사전 필터 지원", en: "Support scalar prefilters for primary-key hybrid search" },
+      { pr: 1985, status: "merged", author: "ZENOTME", ko: "PK TableWrite DELETE API 와 C 바인딩 추가", en: "Add primary-key TableWrite DELETE APIs and C bindings" },
+      { pr: 1944, status: "merged", author: "QuakeWang", ko: "chunk 단위 Arrow 쓰기 실패 뒤 일부만 커밋되는 것 방지", en: "Prevent partial commits after chunked Arrow write failures" },
       { pr: 1948, status: "merged", author: "reswqa", ko: "PK full-text 검색에 스칼라 사전 필터 지원", en: "Support scalar prefilters for primary-key full-text search" },
       { pr: 1941, status: "merged", author: "suxiaogang223", ko: "배정된 Delta · Changelog split 에서 스트리밍 binlog 읽기", en: "Read streaming binlog events from assigned Delta and Changelog splits" },
       { pr: 1914, status: "merged", author: "reswqa", ko: "중첩 ROW 프로젝션을 Paimon 스캔으로 푸시다운", en: "Push down nested ROW projections into Paimon scans" },
@@ -587,7 +602,7 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 1625, status: "merged", author: "QuakeWang", ko: "컴팩션 계획 중 선택한 스냅샷 유지", en: "Preserve the selected snapshot during compaction planning" },
       { pr: 1601, status: "merged", author: "taoran92", ko: "컬럼 이름 변경 후에도 sequence.field 바인딩 유지", en: "Keep sequence.field bindings across column renames" },
       { pr: 1587, status: "merged", author: "QuakeWang", ko: "불확실한 커밋 뒤 DML 재실행 막기", en: "Avoid replaying DML after an uncertain commit" },
-      { pr: 1944, status: "open", author: "QuakeWang", ko: "chunk 단위 Arrow 쓰기 실패 뒤 일부만 커밋되는 것 방지", en: "Prevent partial commits after chunked Arrow write failures" },
+      { pr: 2011, status: "open", author: "YannByron", ko: "merge_map_with_keytime 의 삭제를 쓰기 batch 사이에서 유지", en: "Preserve merge_map_with_keytime removals across write batches" },
       { pr: 1776, status: "open", author: "ZENOTME", ko: "PK 파일을 읽을 때 스냅샷 순서 지키기", en: "Honor snapshot ordering when reading primary-key files" },
       { pr: 1454, status: "open", author: "QuakeWang", ko: "같은 버킷의 오래된 PK DV 컴팩션 거부", en: "Reject stale same-bucket PK DV compaction" },
       { pr: 1329, status: "merged", author: "suxiaogang223", ko: "딕셔너리 인코딩 예산 소진 전 flush", en: "Flush before the dictionary encoding budget runs out" },
@@ -608,15 +623,21 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
     project: "paimon",
     label: "Paimon (Java)",
     items: [
+      { pr: 12419, status: "merged", author: "taoran92", ko: "PK 벡터 검색에서 인덱스 없는 파일 pruning, deletion vector 재사용", en: "Prune unindexed files and reuse deletion vectors in primary-key vector search" },
+      { pr: 12367, status: "merged", author: "NamanSingh69", ko: "PK 테이블의 limit 을 필터보다 먼저 적용하지 않기", en: "Don't apply the limit of a primary key table before its filter" },
+      { pr: 12355, status: "merged", author: "YannByron", ko: "PyPaimon : 정수가 많은 IN 조건에서 BTree 키를 한 번만 스캔", en: "PyPaimon: scan BTree keys once for dense integer IN predicates" },
       { pr: 12192, status: "merged", author: "zhoulii", ko: "Spark : Data Evolution MERGE 에서 파티션 값 변경 거부", en: "Spark: reject partition value changes in Data Evolution MERGE" },
       { pr: 12093, status: "merged", author: "skyyyy955", ko: "컬럼 이름 변경 시 array 집계 옵션 유지", en: "Preserve array aggregation options on column rename" },
       { pr: 12066, status: "merged", author: "taoran92", ko: "PyPaimon PK 벡터 검색 사전 필터의 중복 deletion vector 읽기 제거", en: "Avoid redundant deletion vector reads when pre-filtering PyPaimon primary-key vector searches" },
       { pr: 11800, status: "merged", author: "houlinchn", ko: "$files 에서 time travel 스냅샷의 파티션 나열", en: "List partitions of the time-travel snapshot in $files" },
       { pr: 11798, status: "merged", author: "QuakeWang", ko: "PK sorted-index 스캔에 계획된 스냅샷 사용", en: "Use the planned snapshot for primary-key sorted-index scans" },
+      { pr: 12389, status: "open", author: "taoran92", ko: "PyPaimon : PK 벡터 검색에서 사전 필터가 읽은 deletion vector 재사용", en: "PyPaimon: reuse deletion vectors from pre-filtering in primary-key vector search" },
+      { pr: 12373, status: "open", author: "LuciferYang", ko: "레코드를 건너뛸 수 있는 파일 포맷에서 LIMIT 푸시다운 막기", en: "Guard LIMIT pushdown for file formats that can skip records" },
       { pr: 12358, status: "open", author: "YannByron", ko: "PyPaimon : 범위의 정수를 모두 찾으면 Bitmap 사전 스캔 중단", en: "PyPaimon: stop Bitmap dictionary scans once every integer in a range matches" },
-      { pr: 12355, status: "open", author: "YannByron", ko: "PyPaimon : 정수가 많은 IN 조건에서 BTree 키를 한 번만 스캔", en: "PyPaimon: scan BTree keys once for dense integer IN predicates" },
+      { pr: 12332, status: "open", author: "VidyavathiGK", ko: "PyPaimon : Python 실행에서 aggregation.remove-record-on-delete 지원", en: "PyPaimon: support aggregation.remove-record-on-delete in Python execution" },
       { pr: 12305, status: "open", author: "fengruotj", ko: "PyPaimon : Contains · EndsWith · NotLike 조건의 파일 pruning 개선", en: "PyPaimon: improve file pruning for Contains, EndsWith and NotLike" },
       { pr: 11274, status: "open", author: "houlinchn", ko: "병합이 철회로 시작할 때 partial-update sum 수정", en: "Fix partial-update sums when a merge starts with a retraction" },
+      { pr: 12404, status: "closed", author: "YannByron", ko: "PyPaimon : Java 가 쓴 Bitmap 인덱스의 동등 · IN 조회 수정", en: "PyPaimon: fix equality and IN lookups on Java-written Bitmap indexes" },
     ],
   },
   {
