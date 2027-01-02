@@ -319,6 +319,26 @@ export const CONTRIBUTIONS: Contribution[] = [
 
 /** 아직 열려 있는 내 PR. 머지되면 CONTRIBUTIONS 로 옮긴다 */
 export const OPEN_PRS: Contribution[] = [
+  { project: "paimon-rust", pr: 2146, date: "27.01", tags: ["Bug Fix", "Core"],
+    title: { ko: "nested-key 없는 nested_update 에서 한 행만 철회", en: "Retract one copy of a row in keyless nested_update" },
+    ko: "nested-key 없이 쓰는 nested_update 에서 한 행을 철회하면 값이 같은 행이 모두 지워지던 문제를, Java 처럼 철회한 행마다 하나씩만 지우도록 고칩니다.",
+    en: "Fixes retracting one row from a nested_update without nested-key removing every equal row. Each retracted row now removes one copy, as in Java." },
+  { project: "paimon", pr: 12611, date: "27.01", tags: ["Bug Fix", "Core"],
+    title: { ko: "sequence group 삭제 뒤 집계를 새로 시작", en: "Restart aggregates after a sequence group delete" },
+    ko: "partial-update 에서 sequence group 이 행을 지운 뒤 다시 넣으면 sum 같은 집계에 지워진 값이 더해지던 문제를, 행이 되살아날 때 삭제용 그룹의 집계를 새로 시작하도록 고칩니다.",
+    en: "Fixes partial-update aggregates such as sum adding to deleted values when a row removed by a sequence group is inserted again. The aggregates of the groups configured for deletion now start over." },
+  { project: "paimon", pr: 12609, date: "27.01", tags: ["Bug Fix", "Core"],
+    title: { ko: "incremental diff 스캔에 limit 을 푸시다운하지 않기", en: "Don't push down the limit for incremental diffs" },
+    ko: "두 스냅샷 · 태그의 차이를 LIMIT 과 함께 읽으면 행이 빠지거나 바뀌지 않은 행이 변경으로 나오던 문제를, diff 스캔에는 limit 을 푸시다운하지 않도록 고칩니다.",
+    en: "Fixes incremental diffs between snapshots or tags losing rows or returning unchanged rows as changes when read with a LIMIT, by not pushing the limit down to diff scans." },
+  { project: "paimon-rust", pr: 2144, date: "27.01", tags: ["Improvement", "Test"],
+    title: { ko: "partial-update · aggregation 철회 · 삭제 테스트 추가", en: "Retract and delete tests for partial-update and aggregation" },
+    ko: "Java Paimon 에는 있고 paimon-rust 에는 없던 null 철회, sequence 가 더 오래된 DELETE, 커밋이 나뉜 update 쌍, 삭제 뒤 INSERT 테스트를 추가합니다. dev@ 의 공용 merge 테스트 논의에서 이어진 PR 입니다.",
+    en: "Adds tests that Java Paimon has and paimon-rust lacked: null retractions, a DELETE with an older sequence, an update pair split across commits, and an insert after a removing DELETE. Follows the dev@ discussion on shared merge tests." },
+  { project: "iceberg", pr: 19794, date: "27.01", tags: ["Docs"],
+    title: { ko: "스펙 : uuid 값의 정렬 순서 정의", en: "Spec: define the order of uuid values" },
+    ko: "테이블 스펙에 없던 uuid 값의 순서를 부호 없는 바이트 단위 비교로 정의하고, 부호 있는 순서로 쓰인 기존 bounds 를 읽을 때의 주의점을 적습니다. dev@ 논의를 거쳐 낸 PR 입니다.",
+    en: "Defines the order of uuid values, which the table spec left out, as unsigned byte-wise comparison, and warns readers about existing bounds written in signed order, following the dev@ discussion." },
   { project: "iceberg-rust", pr: 4083, approved: true, date: "26.12", tags: ["Bug Fix", "Core"],
     title: { ko: "하루 범위를 벗어난 time 의 JSON 변환 오류 처리", en: "Return an error for a time outside one day in JSON" },
     ko: "하루 범위를 벗어난 time 값을 JSON 으로 바꿀 때 panic 하거나 일부 큰 값이 틀린 시각으로 쓰이던 문제를, iceberg-java 처럼 거부해 DataInvalid 오류를 내도록 고칩니다.",
@@ -387,6 +407,8 @@ export type Issue = {
 
 /** 직접 연 이슈. 질문 · 문의성 이슈는 뺐다 */
 export const ISSUES: Issue[] = [
+  { project: "paimon-rust", num: 2145, status: "open", date: "27.01", ko: "nested-key 없는 nested_update 에서 한 행을 철회하면 같은 행이 모두 지워짐", en: "Retracting one row from a keyless nested_update removes every equal row" },
+  { project: "paimon", num: 12610, status: "open", date: "27.01", ko: "sequence group 이 행을 지운 뒤에도 partial-update sum 에 삭제된 값이 남음", en: "Partial-update sum keeps the deleted value after a sequence group removes the row" },
   { project: "paimon-rust", num: 1990, status: "closed", date: "26.12", ko: "Bitmap 글로벌 인덱스의 prefix 조회가 사전 블록을 전부 읽음", en: "Prefix lookups on a Bitmap global index read every dictionary block" },
   { project: "paimon-rust", num: 1988, status: "closed", date: "26.12", ko: "현재 Java Paimon 이 쓴 BSI 파일 인덱스가 무시됨", en: "BSI file indexes written by current Java Paimon are ignored" },
   { project: "iceberg-rust", num: 4074, status: "open", date: "26.12", ko: "하루 범위를 벗어난 time 값에서 Literal::try_into_json 이 panic", en: "Literal::try_into_json panics on a time outside one day" },
@@ -508,7 +530,7 @@ export type Review = {
 };
 
 /** 리뷰 상태를 확인한 날짜 */
-export const REVIEWS_AS_OF = "2027-01-01";
+export const REVIEWS_AS_OF = "2027-01-02";
 
 export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] = [
   {
@@ -631,6 +653,8 @@ export const REVIEWS: { project: ProjectKey; label: string; items: Review[] }[] 
       { pr: 12066, status: "merged", author: "taoran92", ko: "PyPaimon PK 벡터 검색 사전 필터의 중복 deletion vector 읽기 제거", en: "Avoid redundant deletion vector reads when pre-filtering PyPaimon primary-key vector searches" },
       { pr: 11800, status: "merged", author: "houlinchn", ko: "$files 에서 time travel 스냅샷의 파티션 나열", en: "List partitions of the time-travel snapshot in $files" },
       { pr: 11798, status: "merged", author: "QuakeWang", ko: "PK sorted-index 스캔에 계획된 스냅샷 사용", en: "Use the planned snapshot for primary-key sorted-index scans" },
+      { pr: 12554, status: "open", author: "fengruotj", ko: "audit_log · binlog 테이블에서 필터가 남아 있으면 limit 푸시다운 막기", en: "Don't push down the limit on audit log and binlog tables while filters remain" },
+      { pr: 12548, status: "open", author: "pbanakar", ko: "partial-update · aggregation · collect 의 빠진 경계 사례 테스트 추가", en: "Add missing edge-case tests for partial-update, aggregation and collect" },
       { pr: 12389, status: "open", author: "taoran92", ko: "PyPaimon : PK 벡터 검색에서 사전 필터가 읽은 deletion vector 재사용", en: "PyPaimon: reuse deletion vectors from pre-filtering in primary-key vector search" },
       { pr: 12373, status: "open", author: "LuciferYang", ko: "레코드를 건너뛸 수 있는 파일 포맷에서 LIMIT 푸시다운 막기", en: "Guard LIMIT pushdown for file formats that can skip records" },
       { pr: 12358, status: "open", author: "YannByron", ko: "PyPaimon : 범위의 정수를 모두 찾으면 Bitmap 사전 스캔 중단", en: "PyPaimon: stop Bitmap dictionary scans once every integer in a range matches" },
